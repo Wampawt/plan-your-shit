@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>plan-your-shit 🍳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .pill-active { background-color: #ef4444; color: white; border-color: #ef4444; }
+    .pill-inactive { background-color: #1e293b; color: #cbd5e1; border-color: #334155; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Header & Live Submission Tracker -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-xl mx-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-white">plan-your-shit 🍳</h1>
+          <p class="text-xs text-slate-400">Wochenplan & Einkaufsliste für 3</p>
+        </div>
+        <button onclick="resetWeek()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+          🔄 Neue Woche
+        </button>
+      </div>
+
+      <!-- Status Badges: Wer hat schon abgegeben? -->
+      <div id="status-bar" class="grid grid-cols-3 gap-2 text-xs">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2 text-center">Lädt...</div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2 text-center">Lädt...</div>
+        <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2 text-center">Lädt...</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-6">
+
+    <!-- Person Auswahl -->
+    <section>
+      <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Wer bist du gerade?</label>
+      <div class="grid grid-cols-3 gap-2" id="user-tabs">
+        <button onclick="selectUser('p1')" id="tab-p1" class="p-2.5 rounded-xl border text-left transition">
+          <div class="font-bold text-sm">Natan</div>
+          <div class="text-[11px] opacity-80">~2.000 kcal</div>
+        </button>
+        <button onclick="selectUser('p2')" id="tab-p2" class="p-2.5 rounded-xl border text-left transition">
+          <div class="font-bold text-sm">Person 2</div>
+          <div class="text-[11px] opacity-80">~2.300 kcal</div>
+        </button>
+        <button onclick="selectUser('p3')" id="tab-p3" class="p-2.5 rounded-xl border text-left transition">
+          <div class="font-bold text-sm">Person 3</div>
+          <div class="text-[11px] opacity-80">~3.000 kcal</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs: Planen vs. Einkaufsliste -->
+    <div class="flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+      <button onclick="switchView('plan')" id="view-btn-plan" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white">
+        1. Vorlieben & Gerichte
+      </button>
+      <button onclick="switchView('groceries')" id="view-btn-groceries" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-300">
+        2. Einkaufsliste (€)
+      </button>
+    </div>
+
+    <!-- VIEW 1: PLANEN & MAG ICH NICHT -->
+    <div id="view-plan" class="space-y-6">
+
+      <!-- Klassisches "Mag ich nicht" UI -->
+      <section class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-bold text-base text-white">🚫 Mag ich nicht</h2>
+          <span class="text-xs text-slate-400">Tippen zum Ausschließen</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Die App passt deine Portion automatisch an, ohne komplett extra zu kochen.</p>
+        <div id="dislikes-container" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Gerichte für die Woche wählen -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base text-white">🍽️ Gerichte für diese Woche wählen</h2>
+          <span id="selected-count" class="text-xs font-semibold text-emerald-400">0 gewählt</span>
+        </div>
+        <p class="text-xs text-slate-400">Wähle 3–5 Basis-Gerichte aus, auf die du diese Woche Lust hast:</p>
+        <div id="meals-container" class="space-y-3"></div>
+      </section>
+
+      <!-- Submit Button -->
+      <button onclick="submitPlan()" id="submit-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base shadow-lg transition">
+        ✅ Meine Auswahl für diese Woche abschicken
+      </button>
+    </div>
+
+    <!-- VIEW 2: EINKAUFSLISTE -->
+    <div id="view-groceries" class="hidden space-y-4">
+      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-400">Geschätzter Hofer / Lidl Preis</div>
+          <div id="total-price" class="text-2xl font-extrabold text-emerald-400">€ 0,00</div>
+        </div>
+        <button onclick="copyGroceryList()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          📋 Liste kopieren
+        </button>
+      </div>
+
+      <div id="active-meals-summary" class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3 text-xs text-slate-300"></div>
+      <div id="grocery-list-container" class="space-y-3"></div>
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByllZuS5rwTUykHot8OrYFoL5iuJmJ6pY",
+      authDomain: "plan-your-shit.firebaseapp.com",
+      projectId: "plan-your-shit",
+      storageBucket: "plan-your-shit.firebasestorage.app",
+      messagingSenderId: "1023049514364",
+      appId: "1:1023049514364:web:19d1e2f9e6bb41b6e338f9",
+      measurementId: "G-DGHJHQFDG9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const stateRef = doc(db, "household", "currentWeek");
+
+    const DISLIKE_OPTIONS = [
+      { id: "tuna", label: "🐟 Thunfisch" },
+      { id: "shellfish", label: "🦐 Meeresfrüchte" },
+      { id: "veggies_plain", label: "🥦 Gemüse pur" },
+      { id: "topfen", label: "🥣 Topfen" },
+      { id: "mushrooms", label: "🍄 Pilze" },
+      { id: "spicy", label: "🌶️ Scharf" }
+    ];
+
+    const MEALS = [
+      {
+        id: "chicken_potatoes",
+        title: "Hühnerbrust & Ofenkartoffeln (1 Blech)",
+        baseInfo: "600g Huhn + 1kg Kartoffeln + Paprika/Knoblauch",
+        variations: {
+          p1: "200g Huhn + 300g Kartoffeln + 250g TK-Gemüse + 2 EL Frischkäse (~640 kcal)",
+          p2: "200g Huhn + 350g Kartoffeln + 250g TK-Gemüse + 1 Scheibe Brot (~760 kcal)",
+          p3: "200g Huhn + 350g Kartoffeln (OHNE Gemüse) + 1.5 EL Olivenöl + 40g Reibkäse + 2 Scheiben Brot (~1.020 kcal)"
+        },
+        ingredients: [
+          { name: "Hühnerbrustfilet", amount: 600, unit: "g", cat: "Fleisch & Fisch", price: 5.40 },
+          { name: "Kartoffeln", amount: 1000, unit: "g", cat: "Obst & Gemüse", price: 1.30 },
+          { name: "TK-Brokkoli / Kaisergemüse", amount: 500, unit: "g", cat: "Tiefkühl", price: 1.50 },
+          { name: "Körniger Frischkäse", amount: 200, unit: "g", cat: "Kühlregal", price: 1.19 },
+          { name: "Reibkäse (für P3)", amount: 100, unit: "g", cat: "Kühlregal", price: 1.29 }
+        ]
+      },
+      {
+        id: "tuna_pasta",
+        title: "Cremige Thunfisch-Frischkäse-Pasta (mit Huhn-Swap)",
+        baseInfo: "320g Pasta + Passata + Frischkäse-Sauce",
+        swapRule: { dislike: "tuna", swapText: "Statt Thunfisch: 200g gebratene Hühnerstreifen in eigene Schüssel" },
+        variations: {
+          p1: "80g Pasta + 1 Dose Thunfisch + Frischkäse-Tomatensauce + Gurkensalat (~610 kcal)",
+          p2: "110g Pasta + Huhn-Swap (kein Thunfisch!) + Sauce + Salat (~740 kcal)",
+          p3: "130g Pasta + 1 Dose Thunfisch + Sauce + 1.5 EL Olivenöl + 40g Parmesan (~1.050 kcal)"
+        },
+        ingredients: [
+          { name: "Nudeln (Penne/Fusilli)", amount: 350, unit: "g", cat: "Vorrat", price: 0.90 },
+          { name: "Thunfisch im eigenen Saft (Dosen)", amount: 2, unit: "Dosen", cat: "Vorrat", price: 2.98 },
+          { name: "Hühnerbrust (Swap für Thunfisch-Verweigerer)", amount: 200, unit: "g", cat: "Fleisch & Fisch", price: 1.80 },
+          { name: "Passata (passierte Tomaten)", amount: 500, unit: "g", cat: "Vorrat", price: 0.89 },
+          { name: "Körniger Frischkäse", amount: 200, unit: "g", cat: "Kühlregal", price: 1.19 }
+        ]
+      },
+      {
+        id: "hidden_veggie_bolognese",
+        title: "Hidden-Veggie Bolognese (Gemüse unsichtbar püriert)",
+        baseInfo: "500g mageres Faschiertes + pürierte Zucchini/Karotte in Passata",
+        variations: {
+          p1: "1/3 Sauce + 80g Pasta + großer Beilagensalat (~600 kcal)",
+          p2: "1/3 Sauce + 110g Pasta + Beilagensalat (~750 kcal)",
+          p3: "1/3 Sauce + 130g Pasta + 1.5 EL Olivenöl + 40g Käse (~1.050 kcal)"
+        },
+        ingredients: [
+          { name: "Faschiertes mager (Rind/Pute)", amount: 500, unit: "g", cat: "Fleisch & Fisch", price: 4.49 },
+          { name: "Passata", amount: 500, unit: "g", cat: "Vorrat", price: 0.89 },
+          { name: "Zucchini & Karotten (zum Pürieren)", amount: 300, unit: "g", cat: "Obst & Gemüse", price: 1.10 },
+          { name: "Spaghetti / Pasta", amount: 350, unit: "g", cat: "Vorrat", price: 0.90 }
+        ]
+      },
+      {
+        id: "turkey_chili",
+        title: "High-Protein Puten-Bohnen-Chili & Reis",
+        baseInfo: "500g Putenstreifen + Kidneybohnen + Mais + Reis",
+        variations: {
+          p1: "1/3 Chili + 65g Reis (trocken) + Frischkäse-Topping (~610 kcal)",
+          p2: "1/3 Chili + 90g Reis (trocken) + Frischkäse-Topping (~740 kcal)",
+          p3: "1/3 Chili + 120g Reis + 40g Reibkäse + Tortilla/Brot (~1.040 kcal)"
+        },
+        ingredients: [
+          { name: "Putenbrust / Putengeschnetzeltes", amount: 500, unit: "g", cat: "Fleisch & Fisch", price: 4.79 },
+          { name: "Kidneybohnen (Dose)", amount: 1, unit: "Dose", cat: "Vorrat", price: 0.79 },
+          { name: "Passata / gehackte Tomaten", amount: 400, unit: "g", cat: "Vorrat", price: 0.85 },
+          { name: "Langkornreis", amount: 300, unit: "g", cat: "Vorrat", price: 0.75 }
+        ]
+      },
+      {
+        id: "warm_oats_eggs",
+        title: "Warmes Frühstück: Haferbrei + Rührei (Günstig-Mix)",
+        baseInfo: "180g Haferflocken + Milch + 4 Eier (statt 8!) + Frischkäse",
+        variations: {
+          p1: "1/3 Porridge + TK-Beeren + 1 Ei + 100g Frischkäse (~510 kcal)",
+          p2: "1/3 Porridge + Beeren + 1.5 Eier + 1 Toast (~620 kcal)",
+          p3: "1/3 Porridge + 30g Erdnussbutter + Banane + 1.5 Eier + 2 Toast (~960 kcal)"
+        },
+        ingredients: [
+          { name: "Haferflocken (zart)", amount: 200, unit: "g", cat: "Vorrat", price: 0.40 },
+          { name: "Fettarme Milch", amount: 500, unit: "ml", cat: "Kühlregal", price: 0.65 },
+          { name: "Eier (10er Packung reicht für 2-3x)", amount: 4, unit: "Stk", cat: "Kühlregal", price: 1.15 },
+          { name: "TK-Beerenmischung", amount: 250, unit: "g", cat: "Tiefkühl", price: 1.69 },
+          { name: "Erdnussbutter & Bananen (für P3)", amount: 1, unit: "Set", cat: "Vorrat", price: 1.50 }
+        ]
+      }
+    ];
+
+    let currentUser = "p1";
+    let appState = {
+      users: {
+        p1: { name: "Natan", dislikes: [], picks: ["chicken_potatoes", "warm_oats_eggs"], submitted: false },
+        p2: { name: "Person 2", dislikes: ["tuna", "shellfish"], picks: ["chicken_potatoes"], submitted: false },
+        p3: { name: "Person 3", dislikes: ["veggies_plain"], picks: ["hidden_veggie_bolognese"], submitted: false }
+      }
+    };
+
+    onSnapshot(stateRef, (snap) => {
+      if (snap.exists()) {
+        appState = snap.data();
+      } else {
+        setDoc(stateRef, appState);
+      }
+      renderAll();
+    });
+
+    async function saveState() {
+      await setDoc(stateRef, appState);
+    }
+
+    window.selectUser = (uid) => {
+      currentUser = uid;
+      renderAll();
+    };
+
+    window.switchView = (view) => {
+      document.getElementById("view-plan").classList.toggle("hidden", view !== "plan");
+      document.getElementById("view-groceries").classList.toggle("hidden", view !== "groceries");
+      document.getElementById("view-btn-plan").className = view === "plan"
+        ? "flex-1 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white"
+        : "flex-1 py-2 text-sm font-semibold rounded-lg text-slate-300";
+      document.getElementById("view-btn-groceries").className = view === "groceries"
+        ? "flex-1 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white"
+        : "flex-1 py-2 text-sm font-semibold rounded-lg text-slate-300";
+      if (view === "groceries") renderGroceries();
+    };
+
+    window.toggleDislike = async (dislikeId) => {
+      const list = appState.users[currentUser].dislikes;
+      const idx = list.indexOf(dislikeId);
+      if (idx > -1) list.splice(idx, 1);
+      else list.push(dislikeId);
+      renderAll();
+      await saveState();
+    };
+
+    window.toggleMeal = async (mealId) => {
+      const picks = appState.users[currentUser].picks;
+      const idx = picks.indexOf(mealId);
+      if (idx > -1) picks.splice(idx, 1);
+      else picks.push(mealId);
+      appState.users[currentUser].submitted = false;
+      renderAll();
+      await saveState();
+    };
+
+    window.submitPlan = async () => {
+      appState.users[currentUser].submitted = true;
+      renderAll();
+      await saveState();
+    };
+
+    window.resetWeek = async () => {
+      if (!confirm("Alle Wochen-Auswahlen & Status-Häkchen für die neue Woche zurücksetzen? ('Mag ich nicht' bleibt gespeichert)")) return;
+      ["p1", "p2", "p3"].forEach(u => {
+        appState.users[u].picks = [];
+        appState.users[u].submitted = false;
+      });
+      renderAll();
+      await saveState();
+    };
+
+    function renderAll() {
+      const statusHtml = ["p1", "p2", "p3"].map(uid => {
+        const u = appState.users[uid];
+        const ok = u.submitted;
+        return `
+          <div class="rounded-lg p-2 text-center border ${ok ? 'bg-emerald-950/60 border-emerald-600/60 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-400'}">
+            <div class="font-bold truncate">${u.name}</div>
+            <div class="text-[11px]">${ok ? '✅ Fertig (' + u.picks.length + ')' : '⏳ Offen'}</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("status-bar").innerHTML = statusHtml;
+
+      ["p1", "p2", "p3"].forEach(uid => {
+        const btn = document.getElementById(`tab-${uid}`);
+        btn.className = uid === currentUser
+          ? "p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-950/40 text-white text-left transition"
+          : "p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-slate-300 text-left transition";
+      });
+
+      const userDislikes = appState.users[currentUser].dislikes || [];
+      document.getElementById("dislikes-container").innerHTML = DISLIKE_OPTIONS.map(opt => {
+        const active = userDislikes.includes(opt.id);
+        return `
+          <button onclick="toggleDislike('${opt.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? 'pill-active' : 'pill-inactive'}">
+            ${opt.label}
+          </button>
+        `;
+      }).join("");
+
+      const userPicks = appState.users[currentUser].picks || [];
+      document.getElementById("selected-count").innerText = `${userPicks.length} gewählt`;
+
+      document.getElementById("meals-container").innerHTML = MEALS.map(meal => {
+        const isPicked = userPicks.includes(meal.id);
+        const allDislikes = [...appState.users.p1.dislikes, ...appState.users.p2.dislikes, ...appState.users.p3.dislikes];
+        const needsSwap = meal.swapRule && allDislikes.includes(meal.swapRule.dislike);
+
+        return `
+          <div onclick="toggleMeal('${meal.id}')" class="cursor-pointer rounded-2xl p-4 border transition ${isPicked ? 'bg-slate-800 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-800/40 border-slate-700/80 hover:border-slate-600'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm text-white">${meal.title}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${meal.baseInfo}</p>
+              </div>
+              <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isPicked ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-400'}">
+                ${isPicked ? '✓' : '+'}
+              </div>
+            </div>
+
+            ${needsSwap ? `<div class="mt-2 text-[11px] bg-amber-950/60 border border-amber-600/50 text-amber-200 px-2.5 py-1.5 rounded-lg">⚡ Auto-Anpassung: ${meal.swapRule.swapText}</div>` : ''}
+
+            <div class="mt-2.5 pt-2.5 border-t border-slate-700/60 text-[11px] text-slate-300">
+              <span class="font-semibold text-emerald-400">Deine Portion:</span> ${meal.variations[currentUser]}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const submitBtn = document.getElementById("submit-btn");
+      if (appState.users[currentUser].submitted) {
+        submitBtn.innerText = "✅ Abgeschickt! (Tippen zum Aktualisieren)";
+        submitBtn.className = "w-full py-3.5 rounded-xl bg-emerald-700 text-white font-bold text-base shadow-lg transition";
+      } else {
+        submitBtn.innerText = "✅ Meine Auswahl für diese Woche abschicken";
+        submitBtn.className = "w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base shadow-lg transition";
+      }
+
+      renderGroceries();
+    }
+
+    function renderGroceries() {
+      const combinedMealIds = [...new Set([
+        ...appState.users.p1.picks,
+        ...appState.users.p2.picks,
+        ...appState.users.p3.picks
+      ])];
+
+      const selectedMeals = MEALS.filter(m => combinedMealIds.includes(m.id));
+      document.getElementById("active-meals-summary").innerHTML = selectedMeals.length
+        ? `<strong>Gewählte Gerichte (${selectedMeals.length}):</strong> ` + selectedMeals.map(m => m.title).join(" • ")
+        : "Noch keine Gerichte gewählt. Wählt zuerst unter Tab 1 eure Gerichte!";
+
+      const map = {};
+      let total = 0;
+
+      selectedMeals.forEach(meal => {
+        meal.ingredients.forEach(ing => {
+          const key = ing.name;
+          if (!map[key]) {
+            map[key] = { ...ing };
+          } else {
+            map[key].amount += ing.amount;
+            map[key].price += ing.price;
+          }
+          total += ing.price;
+        });
+      });
+
+      document.getElementById("total-price").innerText = `€ ${total.toFixed(2).replace(".", ",")}`;
+
+      const grouped = {};
+      Object.values(map).forEach(item => {
+        if (!grouped[item.cat]) grouped[item.cat] = [];
+        grouped[item.cat].push(item);
+      });
+
+      document.getElementById("grocery-list-container").innerHTML = Object.entries(grouped).map(([cat, items]) => `
+        <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2">${cat}</h3>
+          <ul class="space-y-2 text-sm">
+            ${items.map(i => `
+              <li class="flex items-center justify-between border-b border-slate-700/40 pb-1.5 last:border-none last:pb-0">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" class="rounded accent-emerald-500 w-4 h-4">
+                  <span>${i.name} <span class="text-slate-400 text-xs">(${i.amount} ${i.unit})</span></span>
+                </label>
+                <span class="text-xs text-slate-400">~€ ${i.price.toFixed(2).replace(".", ",")}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    window.copyGroceryList = () => {
+      const text = document.getElementById("grocery-list-container").innerText;
+      navigator.clipboard.writeText("🛒 Einkaufsliste (plan-your-shit):\n\n" + text);
+      alert("Einkaufsliste in die Zwischenablage kopiert!");
+    };
+  </script>
+</body>
+</html>
