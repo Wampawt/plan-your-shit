@@ -1,1210 +1,313 @@
 <!DOCTYPE html>
-<html lang="de" class="dark">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>plan-your-shit 🍳</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --bg-void: #05070c;
-      --bg-card: #0c1018;
-      --bg-elevated: #131926;
-      --border-subtle: #1e2738;
-    }
-    body {
-      background-color: var(--bg-void);
-      color: #f1f5f9;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .card-dark {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-    }
-    .elevated-dark {
-      background-color: var(--bg-elevated);
-      border: 1px solid #263248;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>plan-your-shit 🍳</title>
+<style>
+:root{--bg:#1b1e21;--card:#25292d;--card2:#2d3237;--tx:#d9d4c8;--mu:#8b8f8a;--sage:#8a9a7b;--terra:#b5735a;--sand:#c4b08b;--line:#363b40;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px;color:var(--sand)}h3{margin:0 0 4px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.mu{color:var(--mu);font-size:13px}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+textarea,input{width:100%}input[type=checkbox]{width:auto}
+button{cursor:pointer}button.pri{background:var(--sage);color:#1b1e21;border-color:var(--sage);font-weight:600}
+button.bad{background:var(--terra);color:#1b1e21;border-color:var(--terra);font-weight:600}button.sm{padding:4px 9px;font-size:13px}
+.chip{border-radius:999px;padding:6px 12px;font-size:14px}.chip.l{background:var(--sage);color:#1b1e21;border-color:var(--sage)}.chip.d{background:var(--terra);color:#1b1e21;border-color:var(--terra)}
+.chip.on{background:var(--sand);color:#1b1e21;border-color:var(--sand)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#202327;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:center;gap:2px;z-index:5}
+nav button{flex:1;max-width:110px;border:0;background:none;font-size:12px;padding:6px 2px;color:var(--mu)}nav button.on{color:var(--sand)}nav b{display:block;font-size:19px}
+.deck{position:relative;height:420px;margin:10px auto;max-width:360px;touch-action:pan-y}
+.sw{position:absolute;inset:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;user-select:none;touch-action:none}
+.sw .im{height:230px;background:var(--card2) center/cover;display:flex;align-items:center;justify-content:center;font-size:84px}.sw .bd{padding:12px}
+.sw.back{transform:scale(.95) translateY(10px);opacity:.7}
+.stamp{position:absolute;top:16px;font-weight:800;font-size:26px;padding:2px 10px;border:3px solid;border-radius:8px;opacity:0}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage)}
+.warn{color:var(--terra)}.ok{color:var(--sage)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--card2);color:var(--mu);margin:0 4px 2px 0}
+ol{padding-left:20px;margin:6px 0}
+</style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-emerald-500 selection:text-black">
-
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-[#05070c]/95 backdrop-blur border-b border-[#1b2333] px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-      <button onclick="goHome()" class="text-left">
-        <div class="text-lg font-black tracking-tight text-white">plan-your-shit <span class="text-emerald-400">🍳</span></div>
-        <div class="text-[11px] text-slate-500">Natan • Julien • Marcel • Deep Dark</div>
-      </button>
-      <div class="flex items-center gap-1.5">
-        <button onclick="showGlobalView('groceries')" class="text-xs bg-[#111724] hover:bg-[#192236] text-slate-200 border border-[#232f47] px-2.5 py-1.5 rounded-lg font-semibold">
-          🛒 Vorrat & Einkauf
-        </button>
-        <button onclick="showGlobalView('cooking')" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 rounded-lg font-black">
-          👨‍🍳 Cooking
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-6">
-
-    <!-- =================================================================== -->
-    <!-- PAGE 0: WER PLANT GERADE? + TAGES-MAKROS (KCAL / PROTEIN)          -->
-    <!-- =================================================================== -->
-    <section id="page-home" class="space-y-6">
-      <div class="space-y-1">
-        <h2 class="text-2xl font-black text-white">Wer ist dran?</h2>
-        <p class="text-xs text-slate-400">Wähle ein Profil – jeder kann seinen eigenen Plan einzeln zurücksetzen.</p>
-      </div>
-
-      <div id="home-user-cards" class="space-y-3"></div>
-
-      <!-- Tages-Kalorien & Protein Übersicht -->
-      <div class="card-dark rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">📊 Heutiger Kcal & Protein Stand</h3>
-          <button onclick="resetAllDailyMacros()" class="text-[11px] text-slate-400 hover:text-rose-400">Tages-Log nullen</button>
-        </div>
-        <div id="macro-tracker-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- WIZARD SEITEN PRO PERSON                                            -->
-    <!-- =================================================================== -->
-    <section id="page-wizard" class="hidden space-y-5">
-      <div class="elevated-dark rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-        <span id="wizard-user-badge" class="font-extrabold text-emerald-400">Natan</span>
-        <span id="wizard-count-badge" class="font-bold text-amber-300">0 / 5 Gerichte</span>
-        <button onclick="resetSingleUser(currentUser)" class="text-rose-400 hover:text-rose-300 font-bold bg-rose-950/50 border border-rose-800/60 px-2.5 py-1 rounded-lg">
-          ↺ Meinen Plan resetten
-        </button>
-      </div>
-
-      <!-- STEP 1: MODULARE PRÄFERENZEN (BAUSTEINE), KOCHARTEN & MAG ICH NICHT -->
-      <div id="step-1" class="space-y-4">
-        <div class="card-dark rounded-2xl p-4 space-y-3">
-          <h2 class="text-base font-black text-white">🧩 Modulare Gerichte- & Zutaten-Präferenzen</h2>
-          <p class="text-xs text-slate-400">Wähle einzelne Bausteine, Gerichte-Ideen & Kocharten, die du magst:</p>
-          <div id="modular-prefs-container" class="flex flex-wrap gap-2"></div>
-
-          <!-- Eigener Baukasten-Generator aus gewählten Bausteinen -->
-          <div class="pt-3 border-t border-[#1e2738] space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-400">⚡ Modularer Gerichte-Builder</span>
-              <button onclick="generateModularDish()" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3 py-1.5 rounded-lg">
-                + Kombi aus Bausteinen erstellen
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500">Baut aus deinen gewählten Bausteinen (z. B. Bratkartoffeln, Huhn in Tomatensauce, Reis/Pasta) direkt ein passendes Base+Refining-Gericht in deinen Pool.</p>
-          </div>
-        </div>
-
-        <div class="card-dark rounded-2xl p-4 space-y-3">
-          <h2 class="text-base font-black text-white">🚫 Mag ich nicht</h2>
-          <div id="dislikes-container" class="flex flex-wrap gap-2"></div>
-          <div class="pt-2">
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Freitext-Ausschlüsse:</label>
-            <textarea id="dislike-freetext" rows="2" placeholder="z.B. Keine rohen Zwiebeln, nichts Scharfes..."
-              class="w-full rounded-xl bg-[#070a10] border border-[#232f47] p-2.5 text-sm text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none"></textarea>
-          </div>
-        </div>
-
-        <button onclick="nextWizardStep(2)" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
-          Weiter zum Frühstück ➡️
-        </button>
-      </div>
-
-      <!-- FILTER & DB-LADEN FÜR SCHRITTE 2–4 -->
-      <div id="meal-filter-bar" class="hidden card-dark rounded-2xl p-3.5 space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="meal-search-input" oninput="refreshMealStep()" type="text" placeholder="🔍 Gerichte durchsuchen (z.B. Bratkartoffeln, Huhn, Pasta)..."
-            class="flex-1 rounded-xl bg-[#070a10] border border-[#232f47] px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none" />
-          <button onclick="loadExternalRecipesFromDB()" id="load-db-btn"
-            class="px-3 py-2 rounded-xl text-xs font-black bg-[#162238] hover:bg-[#1e2f4d] text-sky-300 border border-sky-700/60 whitespace-nowrap">
-            🌐 Mehr aus Datenbank laden
-          </button>
-        </div>
-        <div id="db-status-msg" class="text-[11px] text-slate-500"></div>
-      </div>
-
-      <!-- STEP 2: BREAKFAST -->
-      <div id="step-2" class="hidden space-y-3">
-        <h2 class="text-lg font-black">🌅 Frühstück (durchscrollen)</h2>
-        <div id="meals-breakfast" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1"></div>
-        <div class="flex gap-2">
-          <button onclick="nextWizardStep(1)" class="w-1/3 py-3 rounded-xl elevated-dark text-slate-300 font-bold text-sm">⬅️ Zurück</button>
-          <button onclick="nextWizardStep(3)" class="w-2/3 py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">Weiter zum Mittagessen ➡️</button>
-        </div>
-      </div>
-
-      <!-- STEP 3: LUNCH -->
-      <div id="step-3" class="hidden space-y-3">
-        <h2 class="text-lg font-black">☀️ Mittagessen (durchscrollen)</h2>
-        <div id="meals-lunch" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1"></div>
-        <div class="flex gap-2">
-          <button onclick="nextWizardStep(2)" class="w-1/3 py-3 rounded-xl elevated-dark text-slate-300 font-bold text-sm">⬅️ Zurück</button>
-          <button onclick="nextWizardStep(4)" class="w-2/3 py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">Weiter zum Abendessen ➡️</button>
-        </div>
-      </div>
-
-      <!-- STEP 4: DINNER -->
-      <div id="step-4" class="hidden space-y-3">
-        <h2 class="text-lg font-black">🌙 Abendessen (durchscrollen)</h2>
-        <div id="meals-dinner" class="space-y-3 max-h-[62vh] overflow-y-auto pr-1"></div>
-        <div id="min-five-box" class="text-xs rounded-xl p-3 border"></div>
-        <div class="flex gap-2">
-          <button onclick="nextWizardStep(3)" class="w-1/3 py-3 rounded-xl elevated-dark text-slate-300 font-bold text-sm">⬅️ Zurück</button>
-          <button id="finish-wizard-btn" onclick="finishUserWizard()" disabled class="w-2/3 py-3 rounded-xl font-black text-sm">
-            🔒 Mind. 5 Gerichte nötig
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- VORRAT, EINKAUF & FLEISCH-EINFRIER-GUIDE                            -->
-    <!-- =================================================================== -->
-    <section id="page-groceries" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-black">🛒 Einkauf, Vorrat & Fleisch-Guide</h2>
-        <button onclick="goHome()" class="text-xs text-slate-400 hover:text-white underline">Start</button>
-      </div>
-
-      <!-- Fleisch-Portionier- & Einfrier-Anleitung -->
-      <div id="meat-freezing-guide" class="elevated-dark rounded-2xl p-4 space-y-2 border-l-4 border-l-amber-400">
-        <h3 class="text-sm font-black text-amber-300">🧊 Fleisch nach dem Einkauf portionsweise einfrieren</h3>
-        <div id="meat-freezing-steps" class="text-xs text-slate-300 space-y-1.5"></div>
-      </div>
-
-      <!-- Einkaufsliste -->
-      <div class="card-dark rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs text-slate-500">Geschätzter Einkauf (Hofer/Lidl)</div>
-            <div id="grocery-total" class="text-2xl font-black text-emerald-400">€ 0,00</div>
-          </div>
-          <div class="flex flex-col gap-1.5">
-            <button onclick="copyGroceryList()" class="bg-[#182235] hover:bg-[#21304a] text-white text-xs font-bold px-3 py-2 rounded-lg border border-[#2b3c5c]">
-              📋 1-Klick Kopieren
-            </button>
-            <button onclick="moveGroceriesToPantry()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black px-3 py-2 rounded-lg">
-              📦 Gekauftes → Vorrat & Guide
-            </button>
-          </div>
-        </div>
-        <div id="grocery-categories" class="space-y-3"></div>
-      </div>
-
-      <!-- Vorrat -->
-      <div class="card-dark rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-white">🧊 Aktueller Vorrat</h3>
-          <button onclick="clearPantry()" class="text-xs text-rose-400 hover:underline">Leeren</button>
-        </div>
-        <div id="pantry-list" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- COOKING VIEW: FRÜHSTÜCK / MITTAG / ABEND / SNACKS                   -->
-    <!-- Nur Gerichte, die mit Vorrat machbar sind & alle 3 zufriedenstellen -->
-    <!-- =================================================================== -->
-    <section id="page-cooking" class="hidden space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-black">👨‍🍳 Was kann ich jetzt kochen?</h2>
-          <p class="text-xs text-slate-400">Zeigt nur Optionen, die mit deinem Vorrat gehen & alle 3 zufriedenstellen.</p>
-        </div>
-        <button onclick="goHome()" class="text-xs text-slate-400 hover:text-white underline">Start</button>
-      </div>
-
-      <!-- Tageszeit- & Snack-Tabs -->
-      <div class="grid grid-cols-4 gap-1.5 bg-[#090d14] p-1.5 rounded-xl border border-[#1d2638]">
-        <button onclick="setCookingSlot('breakfast')" id="slot-breakfast" class="py-2 rounded-lg text-xs font-extrabold">🌅 Früh</button>
-        <button onclick="setCookingSlot('lunch')" id="slot-lunch" class="py-2 rounded-lg text-xs font-extrabold">☀️ Mittag</button>
-        <button onclick="setCookingSlot('dinner')" id="slot-dinner" class="py-2 rounded-lg text-xs font-extrabold">🌙 Abend</button>
-        <button onclick="setCookingSlot('snack')" id="slot-snack" class="py-2 rounded-lg text-xs font-extrabold">🥜 Snacks</button>
-      </div>
-
-      <!-- Kcal/Protein Budget-Check pro Person -->
-      <div id="cooking-budget-bar" class="card-dark rounded-xl p-3 text-xs space-y-1"></div>
-
-      <!-- Gefilterte Gerichte/Snacks -->
-      <div id="cooking-options-list" class="space-y-3"></div>
-
-      <!-- Detail-Kochkarte -->
-      <div id="cooking-detail-card" class="hidden elevated-dark rounded-2xl p-4 space-y-4 border-emerald-500/60"></div>
-    </section>
-
-  </main>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyByllZuS5rwTUykHot8OrYFoL5iuJmJ6pY",
-      authDomain: "plan-your-shit.firebaseapp.com",
-      projectId: "plan-your-shit",
-      storageBucket: "plan-your-shit.firebasestorage.app",
-      messagingSenderId: "1023049514364",
-      appId: "1:1023049514364:web:19d1e2f9e6bb41b6e338f9",
-      measurementId: "G-DGHJHQFDG9"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const stateRef = doc(db, "household", "v4_plan_your_shit");
-
-    const MODULAR_PREFS = [
-      { id: "bratkartoffeln", label: "🥔 Bratkartoffeln" },
-      { id: "huhn_tomate", label: "🍅 Huhn in Tomatensauce" },
-      { id: "poultry", label: "🍗 Geflügel" },
-      { id: "pasta", label: "🍝 Pasta / Nudeln" },
-      { id: "rice", label: "🍚 Reis" },
-      { id: "eggs", label: "🥚 Eier-Gerichte" },
-      { id: "no_oven", label: "🚫🔥 Kein Ofen" },
-      { id: "one_pan", label: "🥘 Eine Pfanne" },
-      { id: "under_20", label: "⚡ Unter 20 Min." }
-    ];
-
-    const DISLIKE_PILLS = [
-      { id: "tuna", label: "🐟 Thunfisch" },
-      { id: "shellfish", label: "🦐 Meeresfrüchte" },
-      { id: "veggies_plain", label: "🥦 Gemüse pur" },
-      { id: "topfen", label: "🥣 Topfen" },
-      { id: "mushrooms", label: "🍄 Pilze" },
-      { id: "spicy", label: "🌶️ Scharf" },
-      { id: "onions", label: "🧅 Zwiebeln" }
-    ];
-
-    const BASE_MEALS = [
-      // Breakfast (6)
-      {
-        id: "b1", category: "breakfast", kcal: 540, protein: 34,
-        title: "Warmer Haferbrei + Rührei",
-        tags: ["eggs", "no_oven", "under_20"],
-        forbiddenDislikes: ["topfen"],
-        image: "https://www.themealdb.com/images/media/meals/1550440197.jpg",
-        steps: ["180g Haferflocken mit 600ml Wasser + 300ml Milch cremig kochen.", "4 Eier in einer Pfanne zu Rührei stocken lassen."],
-        adjustments: {
-          p1: "1/3 Haferbrei + 1.5 Eier + Beeren (~520 kcal | 34g P)",
-          p2: "1/3 Haferbrei + 1.5 Eier + 1 Toast (~640 kcal | 36g P)",
-          p3: "1/3 Haferbrei + 1 Ei + 30g Erdnussbutter + Banane + 2 Toast (~960 kcal | 38g P)"
-        },
-        ingredients: [
-          { name: "Haferflocken", amount: 200, unit: "g", cat: "Sonstiges", price: 0.40, shelfLife: 90, isMeat: false },
-          { name: "Milch fettarm", amount: 600, unit: "ml", cat: "Milchprodukte", price: 0.75, shelfLife: 7, isMeat: false },
-          { name: "Eier", amount: 4, unit: "Stk", cat: "Milchprodukte", price: 1.15, shelfLife: 14, isMeat: false }
-        ]
-      },
-      {
-        id: "b2", category: "breakfast", kcal: 510, protein: 32,
-        title: "1-Pfannen Shakshuka (Tomaten & Eier)",
-        tags: ["huhn_tomate", "eggs", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: ["spicy"],
-        image: "https://www.themealdb.com/images/media/meals/g373701551450225.jpg",
-        steps: ["500g Passata mit Knoblauch & Paprika in 1 Pfanne erhitzen.", "5 Eier hineinschlagen und 5 Min. stocken lassen."],
-        adjustments: {
-          p1: "2 Eier + Sauce + 1 Scheibe Brot (~470 kcal | 32g P)",
-          p2: "1.5 Eier + Sauce + 2 Scheiben Brot (~590 kcal | 30g P)",
-          p3: "1.5 Eier + Sauce + 40g Reibkäse + 3 Scheiben Brot + Butter (~930 kcal | 42g P)"
-        },
-        ingredients: [
-          { name: "Passata", amount: 500, unit: "g", cat: "Sonstiges", price: 0.89, shelfLife: 60, isMeat: false },
-          { name: "Eier", amount: 5, unit: "Stk", cat: "Milchprodukte", price: 1.45, shelfLife: 14, isMeat: false },
-          { name: "Brot / Toast", amount: 1, unit: "Pkg", cat: "Sonstiges", price: 1.49, shelfLife: 6, isMeat: false }
-        ]
-      },
-      {
-        id: "b3", category: "breakfast", kcal: 560, protein: 35,
-        title: "Pfannen-Bratkartoffeln mit Spiegelei",
-        tags: ["bratkartoffeln", "eggs", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/1548772327.jpg",
-        steps: ["600g Kartoffeln klein würfeln und in 1 Pfanne knusprig anbraten.", "4 Spiegeleier obenauf stocken lassen."],
-        adjustments: {
-          p1: "200g Bratkartoffeln + 1.5 Spiegeleier + Gurkensalat (~520 kcal | 33g P)",
-          p2: "200g Bratkartoffeln + 1.5 Spiegeleier + Frischkäse (~640 kcal | 38g P)",
-          p3: "200g Bratkartoffeln + 1 Spiegelei + 30g Käse + 2 Scheiben Brot (~940 kcal | 41g P)"
-        },
-        ingredients: [
-          { name: "Kartoffeln", amount: 600, unit: "g", cat: "Gemüse frisch", price: 0.80, shelfLife: 14, isMeat: false },
-          { name: "Eier", amount: 4, unit: "Stk", cat: "Milchprodukte", price: 1.15, shelfLife: 14, isMeat: false },
-          { name: "Körniger Frischkäse", amount: 200, unit: "g", cat: "Milchprodukte", price: 1.19, shelfLife: 7, isMeat: false }
-        ]
-      },
-      {
-        id: "b4", category: "breakfast", kcal: 520, protein: 30,
-        title: "Warmer Bananen-Hafer-Pancake-Stapel",
-        tags: ["eggs", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/sywswr1511383814.jpg",
-        steps: ["2 Bananen, 150g Haferflocken, 3 Eier & 150ml Milch mixen.", "In der Pfanne goldbraun ausbacken."],
-        adjustments: {
-          p1: "1/3 Pancakes + 150g Frischkäse (~500 kcal | 34g P)",
-          p2: "1/3 Pancakes + 150g Frischkäse + Honig (~610 kcal | 34g P)",
-          p3: "1/3 Pancakes + 2 EL Erdnussbutter + Banane (~930 kcal | 32g P)"
-        },
-        ingredients: [
-          { name: "Bananen", amount: 3, unit: "Stk", cat: "Gemüse frisch", price: 0.90, shelfLife: 4, isMeat: false },
-          { name: "Haferflocken", amount: 150, unit: "g", cat: "Sonstiges", price: 0.30, shelfLife: 90, isMeat: false },
-          { name: "Eier", amount: 3, unit: "Stk", cat: "Milchprodukte", price: 0.89, shelfLife: 14, isMeat: false }
-        ]
-      },
-
-      // Lunch (6)
-      {
-        id: "l1", category: "lunch", kcal: 640, protein: 54,
-        title: "Huhn in Tomatensauce + Reis",
-        tags: ["huhn_tomate", "poultry", "rice", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg",
-        steps: ["600g Hühnerbrust anbraten, 500g Passata + Gewürze 12 Min. köcheln.", "300g Reis separat garen; TK-Gemüse nur für Natan & Julien dämpfen."],
-        adjustments: {
-          p1: "200g Huhn + Tomatensauce + 70g Reis + TK-Gemüse (~610 kcal | 55g P)",
-          p2: "200g Huhn + Tomatensauce + 95g Reis + TK-Gemüse (~740 kcal | 56g P)",
-          p3: "200g Huhn + Tomatensauce (ohne extra Gemüse) + 120g Reis + 1.5 EL Öl + 30g Käse (~1.030 kcal | 62g P)"
-        },
-        ingredients: [
-          { name: "Hühnerbrustfilet", amount: 600, unit: "g", cat: "Fleisch", price: 5.40, shelfLife: 3, isMeat: true },
-          { name: "Passata", amount: 500, unit: "g", cat: "Sonstiges", price: 0.89, shelfLife: 60, isMeat: false },
-          { name: "Reis", amount: 300, unit: "g", cat: "Sonstiges", price: 0.75, shelfLife: 180, isMeat: false },
-          { name: "TK-Gemüse", amount: 500, unit: "g", cat: "Tiefkühl", price: 1.50, shelfLife: 60, isMeat: false }
-        ]
-      },
-      {
-        id: "l2", category: "lunch", kcal: 660, protein: 50,
-        title: "Knusprige Bratkartoffeln + Hühnerstreifen",
-        tags: ["bratkartoffeln", "huhn_tomate", "poultry", "no_oven", "one_pan"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/xxyupu1468262513.jpg",
-        steps: ["900g Kartoffeln würfeln und in 1 Pfanne anbraten.", "600g Hühnerstreifen braten; für P1/P2 Gurken/Tomaten dazu."],
-        adjustments: {
-          p1: "200g Huhn + 250g Bratkartoffeln + Gurke/Tomate (~620 kcal | 52g P)",
-          p2: "200g Huhn + 320g Bratkartoffeln + Gurke/Tomate (~750 kcal | 53g P)",
-          p3: "200g Huhn + 350g Bratkartoffeln + 1.5 EL Öl + 40g Reibkäse (~1.040 kcal | 61g P)"
-        },
-        ingredients: [
-          { name: "Hühnerbrustfilet", amount: 600, unit: "g", cat: "Fleisch", price: 5.40, shelfLife: 3, isMeat: true },
-          { name: "Kartoffeln", amount: 900, unit: "g", cat: "Gemüse frisch", price: 1.20, shelfLife: 14, isMeat: false },
-          { name: "Gurke & Tomaten", amount: 400, unit: "g", cat: "Gemüse frisch", price: 1.85, shelfLife: 5, isMeat: false }
-        ]
-      },
-      {
-        id: "l3", category: "lunch", kcal: 630, protein: 48,
-        title: "Cremige Hühner-Pasta (1 Pfanne)",
-        tags: ["poultry", "pasta", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/wuxrtu1483564410.jpg",
-        steps: ["350g Pasta kochen. 600g Huhn anbraten und mit 250g Frischkäse + Gewürzen cremig ziehen lassen."],
-        adjustments: {
-          p1: "80g Pasta + 200g Huhn + Frischkäse-Sauce + Salat (~610 kcal | 51g P)",
-          p2: "110g Pasta + 200g Huhn + Frischkäse-Sauce + Salat (~740 kcal | 52g P)",
-          p3: "130g Pasta + 200g Huhn + Sauce + 1.5 EL Olivenöl + 40g Käse (~1.050 kcal | 60g P)"
-        },
-        ingredients: [
-          { name: "Hühnerbrustfilet", amount: 600, unit: "g", cat: "Fleisch", price: 5.40, shelfLife: 3, isMeat: true },
-          { name: "Nudeln", amount: 350, unit: "g", cat: "Sonstiges", price: 0.90, shelfLife: 180, isMeat: false },
-          { name: "Körniger Frischkäse", amount: 250, unit: "g", cat: "Milchprodukte", price: 1.49, shelfLife: 7, isMeat: false }
-        ]
-      },
-      {
-        id: "l4", category: "lunch", kcal: 620, protein: 49,
-        title: "Puten-Reis-Pfanne mit Ei",
-        tags: ["poultry", "rice", "eggs", "no_oven", "one_pan", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/1529444830.jpg",
-        steps: ["600g Pute + 300g Reis in einer Pfanne anbraten, 3 Eier unterheben.", "TK-Gemüse nur für Natan & Julien zugeben."],
-        adjustments: {
-          p1: "200g Pute + 70g Reis + 1 Ei + TK-Gemüse (~600 kcal | 52g P)",
-          p2: "200g Pute + 95g Reis + 1 Ei + TK-Gemüse (~730 kcal | 53g P)",
-          p3: "200g Pute + 125g Reis + 1 Ei + 1.5 EL Öl + 2 Brotscheiben (~1.040 kcal | 58g P)"
-        },
-        ingredients: [
-          { name: "Putengeschnetzeltes", amount: 600, unit: "g", cat: "Fleisch", price: 5.50, shelfLife: 3, isMeat: true },
-          { name: "Reis", amount: 300, unit: "g", cat: "Sonstiges", price: 0.75, shelfLife: 180, isMeat: false },
-          { name: "Eier", amount: 3, unit: "Stk", cat: "Milchprodukte", price: 0.89, shelfLife: 14, isMeat: false }
-        ]
-      },
-
-      // Dinner (5)
-      {
-        id: "d1", category: "dinner", kcal: 650, protein: 48,
-        title: "Hidden-Veggie Tomaten-Faschiertes mit Pasta",
-        tags: ["huhn_tomate", "pasta", "no_oven", "one_pan"],
-        forbiddenDislikes: ["onions"],
-        image: "https://www.themealdb.com/images/media/meals/sutysw1468247559.jpg",
-        steps: ["500g mageres Faschiertes anbraten, 500g Passata + pürierte Karotten/Zucchini 10 Min. köcheln.", "350g Nudeln kochen."],
-        adjustments: {
-          p1: "1/3 Sauce + 80g Nudeln + Beilagensalat (~610 kcal | 48g P)",
-          p2: "1/3 Sauce + 110g Nudeln + Salat (~750 kcal | 49g P)",
-          p3: "1/3 Sauce + 130g Nudeln + 1.5 EL Olivenöl + 40g Reibkäse (~1.050 kcal | 58g P)"
-        },
-        ingredients: [
-          { name: "Faschiertes mager", amount: 500, unit: "g", cat: "Fleisch", price: 4.49, shelfLife: 2, isMeat: true },
-          { name: "Passata", amount: 500, unit: "g", cat: "Sonstiges", price: 0.89, shelfLife: 60, isMeat: false },
-          { name: "Nudeln", amount: 350, unit: "g", cat: "Sonstiges", price: 0.90, shelfLife: 180, isMeat: false }
-        ]
-      },
-      {
-        id: "d2", category: "dinner", kcal: 630, protein: 46,
-        title: "Pfannen-Rindfleisch / Faschiertes + Bratkartoffeln",
-        tags: ["bratkartoffeln", "no_oven", "one_pan"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/svprys1511176755.jpg",
-        steps: ["500g Faschiertes krümelig braten, 900g Kartoffeln in der Pfanne goldbraun braten."],
-        adjustments: {
-          p1: "1/3 Fleisch + 250g Bratkartoffeln + Gurkensalat (~600 kcal | 46g P)",
-          p2: "1/3 Fleisch + 320g Bratkartoffeln + Salat (~740 kcal | 47g P)",
-          p3: "1/3 Fleisch + 350g Bratkartoffeln + 1.5 EL Öl + 40g Käse (~1.030 kcal | 56g P)"
-        },
-        ingredients: [
-          { name: "Faschiertes mager", amount: 500, unit: "g", cat: "Fleisch", price: 4.49, shelfLife: 2, isMeat: true },
-          { name: "Kartoffeln", amount: 900, unit: "g", cat: "Gemüse frisch", price: 1.20, shelfLife: 14, isMeat: false }
-        ]
-      },
-      {
-        id: "d3", category: "dinner", kcal: 620, protein: 47,
-        title: "Chili mit Reis & Bohnen",
-        tags: ["huhn_tomate", "rice", "no_oven", "one_pan"],
-        forbiddenDislikes: ["spicy"],
-        image: "https://www.themealdb.com/images/media/meals/1529445434.jpg",
-        steps: ["500g Faschiertes + 1 Dose Kidneybohnen + 400g Passata 12 Min. köcheln.", "300g Reis kochen."],
-        adjustments: {
-          p1: "1/3 Chili + 65g Reis + 2 EL Frischkäse (~610 kcal | 48g P)",
-          p2: "1/3 Chili + 90g Reis + 2 EL Frischkäse (~740 kcal | 49g P)",
-          p3: "1/3 Chili + 120g Reis + 40g Käse + 2 Brotscheiben (~1.050 kcal | 58g P)"
-        },
-        ingredients: [
-          { name: "Faschiertes mager", amount: 500, unit: "g", cat: "Fleisch", price: 4.49, shelfLife: 2, isMeat: true },
-          { name: "Kidneybohnen Dose", amount: 1, unit: "Stk", cat: "Sonstiges", price: 0.79, shelfLife: 365, isMeat: false },
-          { name: "Reis", amount: 300, unit: "g", cat: "Sonstiges", price: 0.75, shelfLife: 180, isMeat: false }
-        ]
-      },
-
-      // Snacks (4)
-      {
-        id: "s1", category: "snack", kcal: 210, protein: 22,
-        title: "Frischkäse-Bowl (süß mit Apfel oder herzhaft)",
-        tags: ["no_oven", "under_20"],
-        forbiddenDislikes: ["topfen"],
-        image: "https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg",
-        steps: ["150g–200g körnigen Frischkäse in eine Schüssel geben und nach Geschmack würzen/toppen."],
-        adjustments: {
-          p1: "200g Frischkäse + 1 Apfel (~230 kcal | 25g P)",
-          p2: "200g Frischkäse + 1 Apfel + 1 Toast (~340 kcal | 28g P)",
-          p3: "200g Frischkäse + 25g Erdnussbutter + 2 Brotscheiben (~540 kcal | 34g P)"
-        },
-        ingredients: [
-          { name: "Körniger Frischkäse", amount: 200, unit: "g", cat: "Milchprodukte", price: 1.19, shelfLife: 7, isMeat: false },
-          { name: "Äpfel", amount: 1, unit: "Stk", cat: "Gemüse frisch", price: 0.40, shelfLife: 10, isMeat: false }
-        ]
-      },
-      {
-        id: "s2", category: "snack", kcal: 240, protein: 18,
-        title: "2 Hartgekochte Eier + Gurke/Brot",
-        tags: ["eggs", "no_oven", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/1550440197.jpg",
-        steps: ["Eier 8–9 Min. kochen, abschrecken und pellen."],
-        adjustments: {
-          p1: "2 Eier + Gurkenscheiben (~160 kcal | 13g P)",
-          p2: "2 Eier + 1 Brot (~270 kcal | 16g P)",
-          p3: "2 Eier + 2 Brotscheiben + 20g Käse (~470 kcal | 24g P)"
-        },
-        ingredients: [
-          { name: "Eier", amount: 2, unit: "Stk", cat: "Milchprodukte", price: 0.58, shelfLife: 14, isMeat: false }
-        ]
-      },
-      {
-        id: "s3", category: "snack", kcal: 220, protein: 14,
-        title: "Warmer Milch-Kakao / Hafer-Drink",
-        tags: ["no_oven", "under_20"],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/1548772327.jpg",
-        steps: ["300ml fettarme Milch erwärmen und mit ungesüßtem Kakao oder Zimt verrühren."],
-        adjustments: {
-          p1: "300ml Milch + Zimt/Kakao (~150 kcal | 10g P)",
-          p2: "300ml Milch + 1 Toast (~260 kcal | 13g P)",
-          p3: "400ml Milch + 25g Erdnussbutter (~420 kcal | 20g P)"
-        },
-        ingredients: [
-          { name: "Milch fettarm", amount: 400, unit: "ml", cat: "Milchprodukte", price: 0.50, shelfLife: 7, isMeat: false }
-        ]
-      }
-    ];
-
-    let currentUser = "p1";
-    let currentStep = 1;
-    let currentCookingSlot = "lunch";
-    let selectedCookingId = null;
-
-    let appState = {
-      users: {
-        p1: { name: "Natan", targetKcal: 2000, targetProtein: 175, eatenKcal: 0, eatenProtein: 0, prefs: ["bratkartoffeln", "huhn_tomate", "no_oven", "one_pan", "under_20"], dislikes: [], freeText: "", likes: [], avoids: [], submitted: false },
-        p2: { name: "Julien", targetKcal: 2300, targetProtein: 150, eatenKcal: 0, eatenProtein: 0, prefs: ["poultry", "rice"], dislikes: ["tuna", "shellfish"], freeText: "", likes: [], avoids: [], submitted: false },
-        p3: { name: "Marcel", targetKcal: 3000, targetProtein: 170, eatenKcal: 0, eatenProtein: 0, prefs: ["bratkartoffeln", "pasta", "rice"], dislikes: ["veggies_plain"], freeText: "Kein separates Gemüse", likes: [], avoids: [], submitted: false }
-      },
-      pantry: [],
-      extraMeals: [],
-      lastMeatFreezeGuide: []
-    };
-
-    onSnapshot(stateRef, (snap) => {
-      if (snap.exists()) {
-        appState = { ...appState, ...snap.data() };
-        if (!appState.pantry) appState.pantry = [];
-        if (!appState.extraMeals) appState.extraMeals = [];
-        if (!appState.lastMeatFreezeGuide) appState.lastMeatFreezeGuide = [];
-      } else {
-        setDoc(stateRef, appState);
-      }
-      renderHome();
-      if (!document.getElementById("page-groceries").classList.contains("hidden")) renderGroceries();
-      if (!document.getElementById("page-cooking").classList.contains("hidden")) renderCooking();
-    });
-
-    async function saveState() {
-      await setDoc(stateRef, appState);
-    }
-
-    function allMeals() {
-      return [...BASE_MEALS, ...(appState.extraMeals || [])];
-    }
-
-    function hideAll() {
-      ["page-home", "page-wizard", "page-groceries", "page-cooking"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-    }
-
-    window.goHome = () => {
-      hideAll();
-      document.getElementById("page-home").classList.remove("hidden");
-      renderHome();
-    };
-
-    window.showGlobalView = (view) => {
-      hideAll();
-      if (view === "groceries") {
-        document.getElementById("page-groceries").classList.remove("hidden");
-        renderGroceries();
-      } else if (view === "cooking") {
-        document.getElementById("page-cooking").classList.remove("hidden");
-        setCookingSlot(currentCookingSlot);
-      }
-    };
-
-    // --- HOME & MAKROS ---
-    function renderHome() {
-      document.getElementById("home-user-cards").innerHTML = ["p1", "p2", "p3"].map(uid => {
-        const u = appState.users[uid];
-        const count = (u.likes || []).length;
-        return `
-          <div class="card-dark rounded-2xl p-4 flex items-center justify-between gap-3">
-            <button onclick="startUserWizard('${uid}')" class="flex-1 text-left">
-              <div class="text-base font-black text-white">${u.name}</div>
-              <div class="text-xs text-slate-400">Ziel: ${u.targetKcal} kcal • ${count}/5+ Gerichte</div>
-            </button>
-            <div class="flex items-center gap-2">
-              <button onclick="resetSingleUser('${uid}')" title="Nur diesen Plan zurücksetzen"
-                class="text-xs bg-[#141c2c] hover:bg-rose-950 text-slate-400 hover:text-rose-300 border border-[#24314a] px-2.5 py-1.5 rounded-lg font-bold">
-                ↺ Reset
-              </button>
-              <button onclick="startUserWizard('${uid}')"
-                class="text-xs px-3 py-1.5 rounded-lg font-black ${u.submitted ? 'bg-emerald-500 text-slate-950' : 'bg-[#1a253a] text-emerald-300 border border-emerald-700/60'}">
-                ${u.submitted ? '✅ Fertig' : 'Planen ➡️'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("macro-tracker-cards").innerHTML = ["p1", "p2", "p3"].map(uid => {
-        const u = appState.users[uid];
-        const remKcal = u.targetKcal - (u.eatenKcal || 0);
-        const remProt = u.targetProtein - (u.eatenProtein || 0);
-        return `
-          <div class="elevated-dark rounded-xl p-3 space-y-1">
-            <div class="text-xs font-extrabold text-white">${u.name}</div>
-            <div class="text-xs text-emerald-400 font-bold">${u.eatenKcal || 0} / ${u.targetKcal} kcal</div>
-            <div class="text-[11px] text-sky-300">Protein: ${u.eatenProtein || 0} / ${u.targetProtein}g</div>
-            <div class="text-[10px] text-slate-500">Rest: ${remKcal} kcal • ${Math.max(0, remProt)}g P</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    window.resetSingleUser = async (uid) => {
-      if (!confirm(`Nur den Wochenplan von ${appState.users[uid].name} zurücksetzen?`)) return;
-      appState.users[uid].likes = [];
-      appState.users[uid].avoids = [];
-      appState.users[uid].submitted = false;
-      await saveState();
-      renderHome();
-      if (!document.getElementById("page-wizard").classList.contains("hidden") && currentUser === uid) {
-        updateWizardBadges();
-        refreshMealStep();
-      }
-    };
-
-    window.resetAllDailyMacros = async () => {
-      ["p1", "p2", "p3"].forEach(uid => {
-        appState.users[uid].eatenKcal = 0;
-        appState.users[uid].eatenProtein = 0;
-      });
-      await saveState();
-      renderHome();
-    };
-
-    // --- WIZARD ---
-    window.startUserWizard = (uid) => {
-      currentUser = uid;
-      hideAll();
-      document.getElementById("page-wizard").classList.remove("hidden");
-      document.getElementById("dislike-freetext").value = appState.users[uid].freeText || "";
-      updateWizardBadges();
-      nextWizardStep(1);
-    };
-
-    function updateWizardBadges() {
-      const u = appState.users[currentUser];
-      const count = (u.likes || []).length;
-      document.getElementById("wizard-user-badge").innerText = u.name;
-      const badge = document.getElementById("wizard-count-badge");
-      badge.innerText = `${count} / 5 Gerichte`;
-      badge.className = count >= 5 ? "font-extrabold text-emerald-400" : "font-extrabold text-amber-300";
-    }
-
-    window.nextWizardStep = async (step) => {
-      if (currentStep === 1) {
-        appState.users[currentUser].freeText = document.getElementById("dislike-freetext").value.trim();
-        await saveState();
-      }
-      currentStep = step;
-      [1, 2, 3, 4].forEach(s => document.getElementById(`step-${s}`).classList.toggle("hidden", s !== step));
-      document.getElementById("meal-filter-bar").classList.toggle("hidden", step < 2);
-
-      if (step === 1) renderStep1();
-      if (step >= 2) refreshMealStep();
-    };
-
-    function renderStep1() {
-      const u = appState.users[currentUser];
-      u.prefs = u.prefs || [];
-      u.dislikes = u.dislikes || [];
-
-      document.getElementById("modular-prefs-container").innerHTML = MODULAR_PREFS.map(p => {
-        const active = u.prefs.includes(p.id);
-        return `
-          <button onclick="togglePref('${p.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#080b12] text-slate-300 border-[#232f47]'}">
-            ${p.label}
-          </button>
-        `;
-      }).join("");
-
-      document.getElementById("dislikes-container").innerHTML = DISLIKE_PILLS.map(d => {
-        const active = u.dislikes.includes(d.id);
-        return `
-          <button onclick="toggleDislike('${d.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-rose-600 text-white border-rose-500' : 'bg-[#080b12] text-slate-300 border-[#232f47]'}">
-            ${d.label}
-          </button>
-        `;
-      }).join("");
-    }
-
-    window.togglePref = async (id) => {
-      const list = appState.users[currentUser].prefs;
-      const idx = list.indexOf(id);
-      if (idx > -1) list.splice(idx, 1);
-      else list.push(id);
-      renderStep1();
-      await saveState();
-    };
-
-    window.toggleDislike = async (id) => {
-      const list = appState.users[currentUser].dislikes;
-      const idx = list.indexOf(id);
-      if (idx > -1) list.splice(idx, 1);
-      else list.push(id);
-      renderStep1();
-      await saveState();
-    };
-
-    // Modularer Baukasten erzeugt direkt ein passendes Gericht aus deinen Bausteinen
-    window.generateModularDish = async () => {
-      const prefs = appState.users[currentUser].prefs || [];
-      const hasTomate = prefs.includes("huhn_tomate");
-      const hasKartoffeln = prefs.includes("bratkartoffeln");
-      const hasReis = prefs.includes("rice");
-      const hasPasta = prefs.includes("pasta");
-
-      const proteinName = hasReis ? "Putengeschnetzeltes" : "Hühnerbrustfilet";
-      const carbName = hasKartoffeln ? "Kartoffeln" : hasPasta ? "Nudeln" : "Reis";
-      const sauceName = hasTomate ? "Tomaten-Passata" : "Frischkäse-Sauce";
-
-      const newMeal = {
-        id: "mod_" + Date.now(),
-        category: hasPasta ? "dinner" : "lunch",
-        kcal: 640,
-        protein: 52,
-        title: `Kombi: ${proteinName.split(" ")[0]} + ${carbName} (${sauceName})`,
-        tags: [...prefs],
-        forbiddenDislikes: [],
-        image: "https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg",
-        steps: [
-          `600g ${proteinName} anbraten und mit ${sauceName} verfeinern.`,
-          `Beilage (${carbName}) zubereiten; Gemüse separat nur für Natan & Julien.`
-        ],
-        adjustments: {
-          p1: `200g Fleisch + Basis-Portion + Gemüse (~600 kcal | 52g P)`,
-          p2: `200g Fleisch + größere Beilage + Gemüse (~740 kcal | 54g P)`,
-          p3: `200g Fleisch + große Beilage (ohne Gemüse) + 1.5 EL Öl + 35g Käse (~1.030 kcal | 60g P)`
-        },
-        ingredients: [
-          { name: proteinName, amount: 600, unit: "g", cat: "Fleisch", price: 5.40, shelfLife: 3, isMeat: true },
-          { name: carbName, amount: 500, unit: "g", cat: carbName === "Kartoffeln" ? "Gemüse frisch" : "Sonstiges", price: 1.10, shelfLife: carbName === "Kartoffeln" ? 14 : 180, isMeat: false }
-        ]
-      };
-
-      appState.extraMeals.push(newMeal);
-      appState.users[currentUser].likes.push(newMeal.id);
-      updateWizardBadges();
-      await saveState();
-      alert(`Neues Kombi-Gericht "${newMeal.title}" erstellt & ausgewählt!`);
-    };
-
-    // Externe Datenbank (TheMealDB + DummyJSON Recipes) nachladen für großes Scrollen & Bilder
-    window.loadExternalRecipesFromDB = async () => {
-      const btn = document.getElementById("load-db-btn");
-      const status = document.getElementById("db-status-msg");
-      btn.disabled = true;
-      status.innerText = "Lade Rezepte & Bilder aus TheMealDB & DummyJSON...";
-
-      try {
-        const [chickenRes, beefRes, dummyRes] = await Promise.all([
-          fetch("https://www.themealdb.com/api/json/v1/1/search.php?s=chicken").then(r => r.json()),
-          fetch("https://www.themealdb.com/api/json/v1/1/search.php?s=beef").then(r => r.json()),
-          fetch("https://dummyjson.com/recipes?limit=20").then(r => r.json())
-        ]);
-
-        const existingIds = new Set(allMeals().map(m => m.id));
-        const added = [];
-
-        const dbMeals = [...(chickenRes.meals || []), ...(beefRes.meals || [])];
-        dbMeals.forEach((m, idx) => {
-          const id = "tmdb_" + m.idMeal;
-          if (existingIds.has(id)) return;
-          const isChicken = (m.strMeal || "").toLowerCase().includes("chicken");
-          added.push({
-            id,
-            category: idx % 2 === 0 ? "lunch" : "dinner",
-            kcal: 650,
-            protein: 48,
-            title: m.strMeal,
-            tags: isChicken ? ["poultry", "pan"] : ["pan"],
-            forbiddenDislikes: [],
-            image: m.strMealThumb,
-            steps: (m.strInstructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 4),
-            adjustments: {
-              p1: "Standard-Portion + extra Gemüse/Salat (~600 kcal | 46g P)",
-              p2: "Etwas größere Sättigungsbeilage (~740 kcal | 48g P)",
-              p3: "Ohne separates Gemüse + 1.5 EL Öl / Käse / Brot (~1.020 kcal | 55g P)"
-            },
-            ingredients: [
-              { name: isChicken ? "Hühnerbrustfilet" : "Faschiertes mager", amount: 500, unit: "g", cat: "Fleisch", price: 4.80, shelfLife: 3, isMeat: true },
-              { name: "Reis", amount: 250, unit: "g", cat: "Sonstiges", price: 0.65, shelfLife: 180, isMeat: false }
-            ]
-          });
-        });
-
-        (dummyRes.recipes || []).forEach((r) => {
-          const id = "dj_" + r.id;
-          if (existingIds.has(id)) return;
-          const mealType = (r.mealType && r.mealType[0] || "").toLowerCase();
-          const cat = mealType.includes("breakfast") ? "breakfast" : mealType.includes("snack") ? "snack" : (r.id % 2 === 0 ? "lunch" : "dinner");
-          added.push({
-            id,
-            category: cat,
-            kcal: r.caloriesPerServing || 600,
-            protein: 40,
-            title: r.name,
-            tags: (r.cookTimeMinutes || 25) <= 20 ? ["under_20", "pan"] : ["pan"],
-            forbiddenDislikes: [],
-            image: r.image,
-            steps: (r.instructions || []).slice(0, 4),
-            adjustments: {
-              p1: `~${Math.min(620, r.caloriesPerServing || 580)} kcal | Gemüse/Salat dazu`,
-              p2: `~${(r.caloriesPerServing || 620) + 120} kcal | Extra Beilage`,
-              p3: `~${(r.caloriesPerServing || 650) + 320} kcal | Ohne separates Gemüse + Käse/Öl/Brot`
-            },
-            ingredients: (r.ingredients || []).slice(0, 3).map((ingName, i) => ({
-              name: ingName,
-              amount: i === 0 ? 500 : 250,
-              unit: "g",
-              cat: i === 0 ? "Fleisch" : "Sonstiges",
-              price: i === 0 ? 4.50 : 1.10,
-              shelfLife: i === 0 ? 3 : 14,
-              isMeat: i === 0
-            }))
-          });
-        });
-
-        appState.extraMeals = [...(appState.extraMeals || []), ...added];
-        await saveState();
-        status.innerText = `✅ ${added.length} neue Rezepte mit Bildern aus der Datenbank geladen!`;
-        refreshMealStep();
-      } catch (e) {
-        status.innerText = "Konnte externe Datenbank gerade nicht erreichen (Offline/Netzwerk prüfen).";
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.refreshMealStep = () => {
-      if (currentStep === 2) renderMealList("breakfast", "meals-breakfast");
-      if (currentStep === 3) renderMealList("lunch", "meals-lunch");
-      if (currentStep === 4) renderMealList("dinner", "meals-dinner");
-    };
-
-    function renderMealList(cat, containerId) {
-      const u = appState.users[currentUser];
-      const q = (document.getElementById("meal-search-input")?.value || "").toLowerCase().trim();
-      const prefs = u.prefs || [];
-
-      let list = allMeals().filter(m => m.category === cat);
-      if (q) {
-        list = list.filter(m => m.title.toLowerCase().includes(q) || m.ingredients.some(i => i.name.toLowerCase().includes(q)));
-      }
-      list.sort((a, b) => (b.tags || []).filter(t => prefs.includes(t)).length - (a.tags || []).filter(t => prefs.includes(t)).length);
-
-      document.getElementById(containerId).innerHTML = list.map(m => {
-        const liked = (u.likes || []).includes(m.id);
-        const avoided = (u.avoids || []).includes(m.id);
-        return `
-          <div class="card-dark rounded-2xl p-3.5 flex gap-3 items-start ${liked ? 'border-emerald-500 bg-[#0b1915]' : avoided ? 'opacity-50 border-rose-900/60' : ''}">
-            ${m.image ? `<img src="${m.image}" alt="${m.title}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#111724]" />` : ''}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-extrabold text-white leading-snug">${m.title}</h3>
-                  <div class="text-[11px] text-slate-400">~${m.kcal || 600} kcal • ~${m.protein || 40}g Protein</div>
-                </div>
-                <div class="flex gap-1 shrink-0">
-                  <button onclick="setMealPref('${m.id}', 'like')" class="px-2.5 py-1 rounded-lg text-xs font-black border ${liked ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-[#080b12] text-slate-300 border-[#24314a]'}">👍</button>
-                  <button onclick="setMealPref('${m.id}', 'avoid')" class="px-2.5 py-1 rounded-lg text-xs font-black border ${avoided ? 'bg-rose-600 text-white border-rose-500' : 'bg-[#080b12] text-slate-400 border-[#24314a]'}">👎</button>
-                </div>
-              </div>
-              <div class="mt-2 pt-2 border-t border-[#1b2436] text-[11px] text-slate-300">
-                <span class="text-emerald-400 font-bold">Deine Anpassung:</span> ${m.adjustments[currentUser]}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      updateMinFiveBox();
-    }
-
-    window.setMealPref = async (mealId, mode) => {
-      const u = appState.users[currentUser];
-      u.likes = (u.likes || []).filter(id => id !== mealId);
-      u.avoids = (u.avoids || []).filter(id => id !== mealId);
-      if (mode === "like") u.likes.push(mealId);
-      if (mode === "avoid") u.avoids.push(mealId);
-      u.submitted = false;
-      updateWizardBadges();
-      refreshMealStep();
-      await saveState();
-    };
-
-    function updateMinFiveBox() {
-      const count = (appState.users[currentUser].likes || []).length;
-      const box = document.getElementById("min-five-box");
-      const btn = document.getElementById("finish-wizard-btn");
-      if (!box || !btn) return;
-      if (count >= 5) {
-        box.className = "text-xs rounded-xl p-3 border border-emerald-700/60 bg-emerald-950/30 text-emerald-300";
-        box.innerHTML = `✅ ${count} Gerichte ausgewählt (Mindestanzahl 5 erfüllt).`;
-        btn.disabled = false;
-        btn.className = "w-2/3 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm";
-        btn.innerText = "✅ Plan abschließen";
-      } else {
-        box.className = "text-xs rounded-xl p-3 border border-amber-700/60 bg-amber-950/30 text-amber-300";
-        box.innerHTML = `⚠️ Bitte noch <strong>${5 - count}</strong> Gericht(e) auswählen (aktuell ${count}/5).`;
-        btn.disabled = true;
-        btn.className = "w-2/3 py-3 rounded-xl bg-[#141c2c] text-slate-500 border border-[#24314a] font-black text-sm cursor-not-allowed";
-        btn.innerText = `🔒 Noch ${5 - count} nötig`;
-      }
-    }
-
-    window.finishUserWizard = async () => {
-      if ((appState.users[currentUser].likes || []).length < 5) return;
-      appState.users[currentUser].submitted = true;
-      await saveState();
-      goHome();
-    };
-
-    // --- EINKAUF, VORRAT & FLEISCH-EINFRIER-GUIDE ---
-    function getLikedMeals() {
-      const ids = [...new Set([
-        ...(appState.users.p1.likes || []),
-        ...(appState.users.p2.likes || []),
-        ...(appState.users.p3.likes || [])
-      ])];
-      return allMeals().filter(m => ids.includes(m.id));
-    }
-
-    function renderGroceries() {
-      const meals = getLikedMeals();
-      const map = {};
-      let total = 0;
-
-      meals.forEach(m => {
-        (m.ingredients || []).forEach(ing => {
-          if (!map[ing.name]) map[ing.name] = { ...ing };
-          else {
-            map[ing.name].amount += ing.amount;
-            map[ing.name].price += ing.price;
-          }
-        });
-      });
-
-      Object.values(map).forEach(item => {
-        const inPantry = (appState.pantry || []).find(p => p.name === item.name);
-        if (inPantry && inPantry.amount > 0) {
-          const ratio = Math.max(0, (item.amount - inPantry.amount) / item.amount);
-          item.amount = Math.max(0, item.amount - inPantry.amount);
-          item.price *= ratio;
-        }
-        total += item.price;
-      });
-
-      document.getElementById("grocery-total").innerText = `€ ${total.toFixed(2).replace(".", ",")}`;
-
-      const cats = ["Gemüse frisch", "Milchprodukte", "Fleisch", "Tiefkühl", "Sonstiges"];
-      const list = Object.values(map).filter(i => i.amount > 0);
-      document.getElementById("grocery-categories").innerHTML = cats.map(c => {
-        const sub = list.filter(i => i.cat === c);
-        if (!sub.length) return "";
-        return `
-          <div class="elevated-dark rounded-xl p-3">
-            <div class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-1.5">${c}</div>
-            <ul class="space-y-1 text-sm">
-              ${sub.map(i => `<li class="flex justify-between"><span>• ${i.name} <span class="text-slate-400 text-xs">(${i.amount} ${i.unit})</span></span><span class="text-xs text-slate-400">~€ ${i.price.toFixed(2).replace(".", ",")}</span></li>`).join("")}
-            </ul>
-          </div>
-        `;
-      }).join("") || `<p class="text-xs text-slate-500">Keine offenen Einkaufspositionen.</p>`;
-
-      // Fleisch-Portionier-Guide anzeigen
-      const guideEl = document.getElementById("meat-freezing-steps");
-      const meatItems = list.filter(i => i.cat === "Fleisch" || i.isMeat);
-      if (meatItems.length) {
-        guideEl.innerHTML = meatItems.map(m =>
-          `<div class="bg-[#080b12] border border-[#232f47] rounded-xl p-2.5">🥩 <strong>${m.name} (${m.amount} ${m.unit}):</strong> In einzelne Gefrierbeutel/Portionen à ca. <strong>200–300g</strong> (passend für eure Gerichte) abwiegen, flach drücken, beschriften und einfrieren – so taust du später nur die exakte Menge für das jeweilige Gericht auf.</div>`
-        ).join("");
-      } else if ((appState.lastMeatFreezeGuide || []).length) {
-        guideEl.innerHTML = appState.lastMeatFreezeGuide.map(line => `<div class="bg-[#080b12] border border-[#232f47] rounded-xl p-2.5">${line}</div>`).join("");
-      } else {
-        guideEl.innerHTML = `<p class="text-slate-400">Nach dem Einkauf auf „Gekauftes → Vorrat & Guide“ klicken – dann siehst du hier die genaue Portions-Aufteilung zum Einfrieren.</p>`;
-      }
-
-      // Vorrat
-      const pItems = (appState.pantry || []).filter(p => p.amount > 0);
-      document.getElementById("pantry-list").innerHTML = pItems.length ? pItems.map(p => `
-        <div class="elevated-dark rounded-xl p-2.5 flex justify-between items-center text-xs">
-          <div><span class="font-bold text-white">${p.name}</span> <span class="text-slate-400">(${p.amount} ${p.unit})</span></div>
-          <span class="text-[11px] text-emerald-400 font-bold">${p.cat}</span>
-        </div>
-      `).join("") : `<p class="text-xs text-slate-500">Vorrat ist leer.</p>`;
-    }
-
-    window.copyGroceryList = () => {
-      const meals = getLikedMeals();
-      const map = {};
-      meals.forEach(m => (m.ingredients || []).forEach(ing => {
-        if (!map[ing.name]) map[ing.name] = { ...ing };
-        else map[ing.name].amount += ing.amount;
-      }));
-      const cats = ["Gemüse frisch", "Milchprodukte", "Fleisch", "Tiefkühl", "Sonstiges"];
-      let out = "🛒 EINKAUFSLISTE (plan-your-shit)\n\n";
-      cats.forEach(c => {
-        const items = Object.values(map).filter(i => i.cat === c && i.amount > 0);
-        if (items.length) out += `[${c}]\n` + items.map(i => `- ${i.name}: ${i.amount} ${i.unit}`).join("\n") + "\n\n";
-      });
-      navigator.clipboard.writeText(out.trim());
-      alert("Einkaufsliste kopiert!");
-    };
-
-    window.moveGroceriesToPantry = async () => {
-      const meals = getLikedMeals();
-      if (!meals.length) return alert("Keine Gerichte gewählt.");
-
-      const map = {};
-      meals.forEach(m => (m.ingredients || []).forEach(ing => {
-        if (!map[ing.name]) map[ing.name] = { ...ing };
-        else map[ing.name].amount += ing.amount;
-      }));
-
-      const freezeTips = [];
-      Object.values(map).forEach(ing => {
-        if (ing.cat === "Fleisch" || ing.isMeat) {
-          freezeTips.push(`🥩 <strong>${ing.name} (${ing.amount} ${ing.unit}):</strong> In Portionsbeutel (z. B. 200g / 300g je nach Gericht) aufteilen & einfrieren, damit beim Kochen nur die exakte Masse aufgetaut wird.`);
-        }
-        const existing = appState.pantry.find(p => p.name === ing.name);
-        if (existing) existing.amount += ing.amount;
-        else appState.pantry.push({ name: ing.name, amount: ing.amount, unit: ing.unit, cat: ing.cat, isMeat: !!ing.isMeat });
-      });
-
-      appState.lastMeatFreezeGuide = freezeTips;
-      await saveState();
-      renderGroceries();
-      alert("In Vorrat übernommen & Fleisch-Einfrier-Guide aktualisiert!");
-    };
-
-    window.clearPantry = async () => {
-      appState.pantry = [];
-      appState.lastMeatFreezeGuide = [];
-      await saveState();
-      renderGroceries();
-    };
-
-    // --- COOKING VIEW (FRÜHSTÜCK / MITTAG / ABEND / SNACKS + VORRAT + ALLE 3 ZUFRIEDEN + BUDGET) ---
-    window.setCookingSlot = (slot) => {
-      currentCookingSlot = slot;
-      selectedCookingId = null;
-      document.getElementById("cooking-detail-card").classList.add("hidden");
-      ["breakfast", "lunch", "dinner", "snack"].forEach(s => {
-        const btn = document.getElementById(`slot-${s}`);
-        btn.className = s === slot
-          ? "py-2 rounded-lg text-xs font-black bg-emerald-500 text-slate-950"
-          : "py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white";
-      });
-      renderCooking();
-    };
-
-    function satisfiesAllThree(meal) {
-      const u1 = appState.users.p1, u2 = appState.users.p2, u3 = appState.users.p3;
-      const allDislikes = [...(u1.dislikes || []), ...(u2.dislikes || []), ...(u3.dislikes || [])];
-      if ((meal.forbiddenDislikes || []).some(fd => allDislikes.includes(fd))) return false;
-      if ((u2.avoids || []).includes(meal.id) || (u3.avoids || []).includes(meal.id)) return false;
-      return true;
-    }
-
-    function canMakeFromPantry(meal) {
-      return (meal.ingredients || []).every(ing => {
-        const p = (appState.pantry || []).find(x => x.name === ing.name);
-        return p && p.amount >= ing.amount;
-      });
-    }
-
-    function renderCooking() {
-      // Kcal Budget Check
-      const budgetLines = ["p1", "p2", "p3"].map(uid => {
-        const u = appState.users[uid];
-        const left = u.targetKcal - (u.eatenKcal || 0);
-        return `<span class="inline-block mr-3"><strong class="text-white">${u.name}:</strong> <span class="${left < 200 ? 'text-rose-400' : 'text-emerald-400'}">${left} kcal offen</span> (${u.eatenProtein || 0}g P)</span>`;
-      }).join("");
-      document.getElementById("cooking-budget-bar").innerHTML = `<div class="text-[11px] text-slate-400 mb-1">Makro- & Kalorien-Check für die 3:</div><div>${budgetLines}</div>`;
-
-      const candidates = allMeals().filter(m =>
-        m.category === currentCookingSlot &&
-        satisfiesAllThree(m) &&
-        canMakeFromPantry(m)
-      );
-
-      const listEl = document.getElementById("cooking-options-list");
-      if (!candidates.length) {
-        listEl.innerHTML = `
-          <div class="card-dark rounded-2xl p-5 text-center space-y-2">
-            <div class="text-sm font-bold text-amber-300">Kein ${currentCookingSlot === 'snack' ? 'Snack' : 'Gericht'} mit aktuellem Vorrat für alle 3 passend</div>
-            <p class="text-xs text-slate-400">Prüfe unter <strong>🛒 Vorrat & Einkauf</strong>, ob Zutaten im Vorrat sind oder ob ein Ausschluss (z. B. Thunfisch/Gemüse) das Gericht blockiert.</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = candidates.map(m => {
-        const fitsBudget = ["p1", "p2", "p3"].every(uid => (appState.users[uid].targetKcal - (appState.users[uid].eatenKcal || 0)) >= (m.kcal || 300) * 0.7);
-        return `
-          <button onclick="openCookingDetail('${m.id}')" class="w-full text-left card-dark hover:border-emerald-500 rounded-2xl p-3.5 flex gap-3 items-center transition ${selectedCookingId === m.id ? 'border-emerald-500' : ''}">
-            ${m.image ? `<img src="${m.image}" alt="${m.title}" class="w-16 h-16 rounded-xl object-cover shrink-0" />` : ''}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-black text-white truncate">${m.title}</h3>
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${fitsBudget ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/60' : 'bg-amber-950 text-amber-300 border border-amber-700/60'}">
-                  ${fitsBudget ? '✓ Passt ins Budget' : '⚠️ Kcal eng'}
-                </span>
-              </div>
-              <div class="text-xs text-slate-400 mt-0.5">~${m.kcal} kcal • ~${m.protein}g Protein • Vorrat reicht ✓</div>
-            </div>
-          </button>
-        `;
-      }).join("");
-    }
-
-    window.openCookingDetail = (mealId) => {
-      selectedCookingId = mealId;
-      const meal = allMeals().find(m => m.id === mealId);
-      if (!meal) return;
-      renderCooking();
-
-      const card = document.getElementById("cooking-detail-card");
-      card.classList.remove("hidden");
-      card.innerHTML = `
-        <div class="flex gap-3 items-center">
-          ${meal.image ? `<img src="${meal.image}" alt="${meal.title}" class="w-20 h-20 rounded-xl object-cover shrink-0" />` : ''}
-          <div>
-            <div class="text-[11px] font-bold uppercase text-emerald-400">Gemeinsame Zubereitung</div>
-            <h3 class="text-lg font-black text-white">${meal.title}</h3>
-          </div>
-        </div>
-
-        <ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-200">
-          ${(meal.steps || []).map(s => `<li>${s}</li>`).join("")}
-        </ol>
-
-        <div class="pt-3 border-t border-[#232f47] space-y-2 text-xs">
-          <div class="font-bold text-amber-300 uppercase">Anpassung für alle drei</div>
-          <div class="bg-[#080b12] p-2.5 rounded-xl border border-[#202b40]"><strong class="text-emerald-400">Natan:</strong> ${meal.adjustments.p1}</div>
-          <div class="bg-[#080b12] p-2.5 rounded-xl border border-[#202b40]"><strong class="text-sky-400">Julien:</strong> ${meal.adjustments.p2}</div>
-          <div class="bg-[#080b12] p-2.5 rounded-xl border border-[#202b40]"><strong class="text-amber-400">Marcel:</strong> ${meal.adjustments.p3}</div>
-        </div>
-
-        <button onclick="finishCookingMeal('${meal.id}')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
-          ✅ Gekocht! Vorrat abziehen & Kcal/Protein loggen
-        </button>
-      `;
-    };
-
-    window.finishCookingMeal = async (mealId) => {
-      const meal = allMeals().find(m => m.id === mealId);
-      if (!meal) return;
-
-      (meal.ingredients || []).forEach(ing => {
-        const p = appState.pantry.find(x => x.name === ing.name);
-        if (p) p.amount = Math.max(0, p.amount - ing.amount);
-      });
-
-      appState.users.p1.eatenKcal = (appState.users.p1.eatenKcal || 0) + (meal.kcal || 550);
-      appState.users.p1.eatenProtein = (appState.users.p1.eatenProtein || 0) + (meal.protein || 40);
-
-      appState.users.p2.eatenKcal = (appState.users.p2.eatenKcal || 0) + ((meal.kcal || 550) + 120);
-      appState.users.p2.eatenProtein = (appState.users.p2.eatenProtein || 0) + ((meal.protein || 40) + 4);
-
-      appState.users.p3.eatenKcal = (appState.users.p3.eatenKcal || 0) + ((meal.kcal || 600) + 320);
-      appState.users.p3.eatenProtein = (appState.users.p3.eatenProtein || 0) + ((meal.protein || 40) + 10);
-
-      selectedCookingId = null;
-      document.getElementById("cooking-detail-card").classList.add("hidden");
-      await saveState();
-      renderCooking();
-      alert(`"${meal.title}" geloggt & Zutaten aus dem Vorrat abgezogen!`);
-    };
-  </script>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== Firebase (aus deiner bisherigen index.html übernommen) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyByllZuS5rwTUykHot8OrYFoL5iuJmJ6pY",
+  authDomain: "plan-your-shit.firebaseapp.com",
+  projectId: "plan-your-shit",
+  storageBucket: "plan-your-shit.firebasestorage.app",
+  messagingSenderId: "1023049514364",
+  appId: "1:1023049514364:web:19d1e2f9e6bb41b6e338f9"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+const ref = doc(db, "household", "v5_plan_your_shit"); // neues Dokument, altes v4 bleibt unberührt
+
+/* ===== Stammdaten ===== */
+const P = {
+  natan:{n:'Natan',kcal:2000,prot:150,note:'High Protein / Volumen'},
+  julien:{n:'Julien',kcal:2300,prot:100,note:'kein Sport'},
+  marcel:{n:'Marcel',kcal:3000,prot:130,note:'Aufbau'}
+};
+const PRESET = {julien:['thunfisch','meeresfruechte'], marcel:['gemuese'], natan:[]};
+const CATS = ['Gemüse frisch','Milchprodukte','Fleisch','Tiefkühl','Sonstiges'];
+const CAT = {Hähnchen:2,Rinderhack:2,Lachs:2,Garnelen:3,Thunfisch:4,Kartoffeln:0,Zwiebeln:0,Paprika:0,Brokkoli:0,Tomaten:0,Pilze:0,Eier:1,Käse:1,Quark:1,Milch:1,Banane:0};
+const OPTS = [ // [key, label, Freitext-Regex]
+ ['bratkartoffeln','Bratkartoffeln','bratkartoffel'],['puree','Kartoffelpüree','püree|puree|stampf'],['huhn-tomate','Huhn in Tomatensauce','huhn in tomat'],
+ ['reis','Reis','reis'],['nudeln','Nudeln','nudel|pasta|spaghetti'],['eier','Eier','\\bei(er)?\\b|rührei|omelett'],['kaese','Käse','käse|kase'],
+ ['thunfisch','Thunfisch','thunfisch|tuna'],['meeresfruechte','Meeresfrüchte','meeresfr|garnele|shrimp|muschel|calamari'],['gemuese','Gemüse pur','gemüse|gemuese|brokkoli|paprika|spinat|karotte'],
+ ['pilze','Pilze','pilz|champignon'],['zwiebeln','Zwiebeln','zwiebel'],['scharf','Scharf','scharf|chili'],['haehnchen','Hähnchen','hähnchen|huhn|chicken'],
+ ['rind','Rind / Hack','rind|hack|beef'],['lachs','Lachs','lachs|salmon'],['tomate','Tomate','tomate'],['kartoffel','Kartoffeln','kartoffel']
+];
+const ALT = ['puree','bratkartoffeln','reis','nudeln']; // tauschbare Beilagen
+const COMP_ING = {puree:'Kartoffeln',bratkartoffeln:'Kartoffeln',reis:'Reis',nudeln:'Nudeln'};
+const COMP_LBL = {puree:'Kartoffelpüree',bratkartoffeln:'Bratkartoffeln',reis:'Reis',nudeln:'Nudeln'};
+const MEAL = {b:['Frühstück',.25],l:['Mittag',.35],d:['Abend',.30],s:['Snack',.10]};
+const VEG = ['Brokkoli','Paprika'];
+const BOOST = [['Olivenöl',10,90],['Käse',30,120],['Brot',50,130],['Erdnussbutter',20,120]];
+
+// D(id, Name, Meal, kcal, protein, tags, "Zutat:g,...(~puree:g = tauschbare Beilage)", Modi(p=eine Pfanne,q=<20min,o=Ofen), "Schritt|Schritt")
+const D=(id,n,meal,kcal,prot,tags,ings,m,steps)=>({id,n,meal,kcal,prot,tags:tags.split(' ').filter(Boolean),m,steps:steps.split('|'),
+  ings:ings.split(',').map(s=>{const[a,g]=s.split(':');const comp=a[0]=='~';const nm=comp?a.slice(1):a;return{n:nm,g:+g,comp,c:CAT[nm]??4}})});
+const LOCAL=[
+ D('huhn-tomate','Huhn in Tomatensauce','d',650,45,'haehnchen tomate huhn-tomate zwiebeln','Hähnchen:200,Tomaten:250,Zwiebeln:50,Olivenöl:10,~puree:250','p','Hähnchen würfeln und in Olivenöl anbraten|Zwiebel und Tomaten dazu, 15 Min. köcheln|Beilage nach Wahl zubereiten'),
+ D('chili','Chili con Carne','d',720,42,'rind scharf zwiebeln tomate','Rinderhack:200,Tomaten:250,Zwiebeln:60,Paprika:80,~reis:80','p','Hack und Zwiebel krümelig anbraten|Tomaten, Gewürze, Paprika zugeben, 20 Min. köcheln|Mit Beilage servieren'),
+ D('bolo','Nudeln Bolognese','l',750,38,'rind nudeln tomate zwiebeln','Rinderhack:150,Nudeln:100,Tomaten:200,Zwiebeln:50,Olivenöl:10','','Nudeln kochen|Hack mit Zwiebel anbraten, Tomaten zugeben|Alles mischen'),
+ D('reispfanne','Hähnchen-Reispfanne','l',680,44,'haehnchen reis gemuese','Hähnchen:180,Reis:80,Brokkoli:120,Olivenöl:10','p','Reis vorkochen|Hähnchen und Gemüse anbraten|Reis unterheben, würzen'),
+ D('ruehrei','Rührei mit Brot & Käse','b',480,28,'eier kaese','Eier:150,Käse:30,Brot:80,Olivenöl:5','pq','Eier verquirlen|In der Pfanne stocken lassen, Käse zugeben|Mit Brot servieren'),
+ D('haferbrei','Protein-Haferbrei','b',520,30,'','Haferflocken:70,Milch:250,Quark:150,Banane:100,Erdnussbutter:15','pq','Haferflocken in Milch aufkochen|Quark unterrühren|Banane und Erdnussbutter drauf'),
+ D('omelett','Käse-Omelett','b',450,30,'eier kaese','Eier:180,Käse:40,Olivenöl:5','pq','Eier verquirlen|In der Pfanne backen, Käse einlegen, klappen'),
+ D('tuna-pasta','Thunfisch-Nudeln','l',700,40,'thunfisch nudeln tomate','Thunfisch:140,Nudeln:100,Tomaten:150,Olivenöl:10','q','Nudeln kochen|Tomaten erwärmen, Thunfisch zugeben|Mischen'),
+ D('garnelen','Garnelen-Reispfanne','d',600,38,'meeresfruechte reis','Garnelen:200,Reis:80,Olivenöl:10','pq','Reis kochen|Garnelen 3 Min. braten|Mit Reis mischen'),
+ D('lachs','Lachs mit Kartoffeln','d',700,40,'lachs','Lachs:180,Olivenöl:10,~puree:250','p','Beilage zubereiten|Lachs 4 Min. pro Seite braten'),
+ D('pilznudeln','Pilz-Rahmnudeln','l',650,22,'pilze nudeln zwiebeln kaese','Pilze:200,Nudeln:100,Zwiebeln:50,Käse:40,Milch:100','p','Pilze und Zwiebel anbraten|Milch und Käse einrühren|Nudeln untermischen'),
+ D('hackpfanne','Hack-Kartoffelpfanne','d',700,40,'rind zwiebeln kartoffel','Rinderhack:180,Zwiebeln:60,Olivenöl:10,~bratkartoffeln:300','p','Kartoffeln braten|Hack und Zwiebel dazu|Würzen'),
+ D('huhn-brokkoli','Hähnchenbrust, Püree & Brokkoli','d',640,52,'haehnchen gemuese','Hähnchen:220,Brokkoli:150,Olivenöl:10,~puree:250','','Hähnchen braten|Brokkoli dämpfen|Beilage zubereiten'),
+ D('gemuesereis','Gemüse-Reispfanne mit Ei','l',560,24,'gemuese reis eier zwiebeln','Paprika:100,Brokkoli:100,Reis:80,Eier:100,Zwiebeln:40,Olivenöl:10','pq','Reis kochen|Gemüse anbraten|Ei einrühren, Reis unterheben'),
+ D('gebr-reis','Gebratener Reis mit Ei','l',640,26,'reis eier','Reis:100,Eier:150,Olivenöl:10','pq','Reis vom Vortag braten|Eier einrühren|Würzen'),
+ D('ofenhuhn','Paprika-Hähnchen aus dem Ofen','d',620,46,'haehnchen gemuese scharf','Hähnchen:220,Paprika:150,Zwiebeln:50,Olivenöl:10','o','Ofen auf 200 °C|Alles würzen, 30 Min. backen'),
+ D('quark-snack','Quark mit Banane & Erdnussbutter','s',350,28,'','Quark:250,Banane:100,Erdnussbutter:15','q','Alles verrühren'),
+ D('brot-snack','Erdnussbutter-Brot mit Banane','s',420,14,'','Brot:100,Erdnussbutter:30,Banane:100','q','Brot bestreichen, Banane drauf'),
+ D('eier-snack','Hartgekochte Eier & Käsebrot','s',380,26,'eier kaese','Eier:120,Brot:60,Käse:30','','Eier 9 Min. kochen|Brot mit Käse belegen'),
+ D('shake','Quark-Hafer-Shake','s',400,35,'','Quark:250,Milch:200,Haferflocken:40,Banane:100','q','Alles mixen')
+];
+
+/* ===== State ===== */
+const blank = id => ({dl:[],dd:[],ls:[...[]],ds:[...(PRESET[id]||[])],hist:[],done:false,txt:''});
+const SEED=[['Kartoffeln',3000,4],['Reis',1500,4],['Nudeln',1500,4],['Eier',600,1],['Hähnchen',1000,2],['Rinderhack',500,2],['Tomaten',1000,4],['Käse',400,1],['Olivenöl',500,4],['Brot',800,4],['Erdnussbutter',300,4],['Milch',1000,1],['Haferflocken',500,4],['Quark',750,1],['Zwiebeln',500,0],['Paprika',400,0],['Brokkoli',300,0],['Banane',400,0]].map(([n,g,c])=>({n,g,c,exp:''}));
+let S={people:Object.fromEntries(Object.keys(P).map(k=>[k,blank(k)])),pantry:SEED,shop:[],extra:[],log:{}};
+let me=localStorage.getItem('pys_me')||'', T=me?'swipe':'start', drag=false, msg='', freeze=null;
+let C={who:{natan:1,julien:1,marcel:1},meal:'d',modes:{p:0,q:0,n:0},only:1,sel:null,swap:{},veg:'weg',ai:''};
+const today=()=>new Date().toISOString().slice(0,10);
+const ALL=()=>[...LOCAL,...(S.extra||[])];
+const $=s=>document.querySelector(s);
+
+/* ===== Sync ===== */
+const nest=(p,v)=>p.split('.').reduceRight((a,k)=>({[k]:a}),v);
+function save(path,val){updateDoc(ref,{[path]:val}).catch(()=>setDoc(ref,nest(path,val),{merge:true}).catch(e=>console.warn(e)))}
+onSnapshot(ref,snap=>{
+  if(!snap.exists())return;const d=snap.data();
+  for(const k of Object.keys(P))if(d.people?.[k])S.people[k]={...blank(k),...d.people[k]};
+  if(d.pantry)S.pantry=d.pantry;if(d.shop)S.shop=d.shop;if(d.extra)S.extra=d.extra;if(d.log)S.log=d.log;
+  if(!drag)render();
+},e=>console.warn('Firestore:',e));
+
+/* ===== KI (optional: eigener Anthropic-Key, nur lokal im Browser gespeichert) ===== */
+async function claude(prompt){
+  const key=localStorage.getItem('pys_key');if(!key)return null;
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+    const j=await r.json();return j.content?.[0]?.text||null}catch(e){return null}
+}
+function parseLocal(t){ // Fallback ohne KI
+  const out={likes:[],dislikes:[]};
+  t.toLowerCase().split(/[,.;\n]|\bund\b/).forEach(s=>{const neg=/\bkein|nicht|hasse|ekel|vermeide|ohne/.test(s);
+    OPTS.forEach(([k,,rx])=>{if(new RegExp(rx).test(s))(neg?out.dislikes:out.likes).push(k)})});return out}
+async function parsePref(t){
+  const a=await claude(`Ordne diesen Freitext zu Essensvorlieben ein. Erlaubte Schlüssel: ${OPTS.map(o=>o[0]).join(', ')}. Antworte NUR mit JSON {"likes":[],"dislikes":[]}. Text: ${t}`);
+  if(a){try{return JSON.parse(a.replace(/```json|```/g,'').trim())}catch(e){}}
+  return parseLocal(t);
+}
+
+/* ===== Helpers ===== */
+const dis=ids=>{const s=new Set();ids.forEach(i=>S.people[i].ds.forEach(k=>s.add(k)));return s};
+const blocked=(d,ids)=>{const D=dis(ids);return d.tags.some(t=>D.has(t))||(d.ings.some(i=>i.comp)&&ALT.every(k=>D.has(k)))||ids.some(i=>S.people[i].dd.includes(d.id))};
+const fac=(pid,d)=>Math.min(1.7,P[pid].kcal*MEAL[C.meal][1]/d.kcal);
+const rawFac=(pid,d)=>P[pid].kcal*MEAL[C.meal][1]/d.kcal;
+function curComp(d,ids){ if(C.swap[d.id])return C.swap[d.id];const D=dis(ids);
+  if(!D.has('puree')&&d.ings.find(i=>i.comp)&&d.id!='hackpfanne'&&d.id!='gemuesereis')return d.id=='hackpfanne'?'bratkartoffeln':(d.ings.find(i=>i.comp&&0)?'':'puree'); 
+  return ALT.find(k=>!D.has(k))||'reis'}
+function defComp(d,ids){const D=dis(ids);if(C.swap[d.id])return C.swap[d.id];
+  const first=d.id=='hackpfanne'?'bratkartoffeln':d.id=='chili'?'reis':'puree';
+  return !D.has(first)?first:(ALT.find(k=>!D.has(k))||first)}
+const resolve=(d,ids)=>d.ings.map(i=>i.comp?{...i,k:defComp(d,ids),n:COMP_ING[defComp(d,ids)],lbl:COMP_LBL[defComp(d,ids)],c:4}:{...i,lbl:i.n});
+const have=n=>S.pantry.filter(p=>p.n.toLowerCase()==n.toLowerCase()).reduce((a,p)=>a+(+p.g||0),0);
+const who=()=>Object.keys(P).filter(k=>C.who[k]);
+function feasible(d,ids){if(d.ext)return true;const sf=ids.reduce((a,i)=>a+fac(i,d),0);return resolve(d,ids).every(i=>have(i.n)>=i.g*sf*0.9)}
+const likeCount=(d,ids)=>ids.filter(i=>S.people[i].dl.includes(d.id)).length;
+function dayLog(pid){return S.log?.[pid]?.[today()]||{k:0,p:0}}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const daysLeft=e=>e?Math.ceil((new Date(e)-new Date(today()))/864e5):null;
+
+/* ===== Actions ===== */
+const A={
+ pick(id){me=id;localStorage.setItem('pys_me',id);T='swipe';render()},
+ tab(t){T=t;render()},
+ done(){S.people[me].done=!S.people[me].done;save('people.'+me,S.people[me]);render()},
+ reset(){if(!confirm('Nur DEINEN Plan zurücksetzen? Die anderen bleiben unberührt.'))return;S.people[me]=blank(me);save('people.'+me,S.people[me]);save('log.'+me,{});render()},
+ pref(k){const p=S.people[me];const l=p.ls||[];
+   if(l.includes(k)){p.ls=l.filter(x=>x!=k);p.ds=[...p.ds.filter(x=>x!=k),k]}else if(p.ds.includes(k)){p.ds=p.ds.filter(x=>x!=k)}else p.ls=[...l,k];
+   save('people.'+me,p);render()},
+ async parse(){const t=$('#free').value;S.people[me].txt=t;msg='KI/Parser arbeitet …';render();const r=await parsePref(t);const p=S.people[me];
+   (r.likes||[]).forEach(k=>{if(!p.ls.includes(k)&&!p.ds.includes(k))p.ls.push(k)});(r.dislikes||[]).forEach(k=>{p.ls=p.ls.filter(x=>x!=k);if(!p.ds.includes(k))p.ds.push(k)});
+   msg=`Eingeordnet: ${(r.likes||[]).length} mag ich, ${(r.dislikes||[]).length} mag ich nicht`+(localStorage.getItem('pys_key')?' (KI)':' (Schlüsselwörter)');save('people.'+me,p);render()},
+ key(){const k=prompt('Optional: Anthropic-API-Key für KI-Funktionen (bleibt nur in diesem Browser):',localStorage.getItem('pys_key')||'');if(k!==null){k?localStorage.setItem('pys_key',k):localStorage.removeItem('pys_key');render()}},
+ vote(id,like){const p=S.people[me];(like?p.dl:p.dd).push(id);p.hist=[...(p.hist||[]),id];save('people.'+me,p);render()},
+ undo(){const p=S.people[me],id=(p.hist||[]).pop();if(!id)return;p.dl=p.dl.filter(x=>x!=id);p.dd=p.dd.filter(x=>x!=id);save('people.'+me,p);render()},
+ async import(){msg='Lade Gerichte …';render();const letters='abcdefghijklmnoprstw';const L=letters[Math.floor(Math.random()*letters.length)];
+   try{const j=await (await fetch('https://www.themealdb.com/api/json/v1/1/search.php?f='+L)).json();const have=new Set(ALL().map(d=>d.id));const add=[];
+     (j.meals||[]).forEach(m=>{const id='m'+m.idMeal;if(have.has(id))return;const ings=[];for(let i=1;i<=20;i++)if(m['strIngredient'+i])ings.push(m['strIngredient'+i]);const t=ings.join(' ').toLowerCase()+' '+m.strMeal.toLowerCase();
+       const tags=[];[['haehnchen','chicken'],['rind','beef|mince'],['thunfisch','tuna'],['meeresfruechte','prawn|shrimp|squid|mussel|crab|fish|salmon|cod'],['pilze','mushroom'],['zwiebeln','onion'],['scharf','chilli|chili'],['eier','egg'],['kaese','cheese'],['reis','rice'],['nudeln','pasta|spaghetti|penne|noodle'],['kartoffel','potato'],['gemuese','broccoli|pepper|carrot|spinach|cabbage'],['lachs','salmon'],['tomate','tomato']].forEach(([k,rx])=>{if(new RegExp(rx).test(t))tags.push(k)});
+       add.push({id,n:m.strMeal,meal:/dessert|breakfast/i.test(m.strCategory)?'b':'d',kcal:650,prot:35,tags,m:'',ext:true,img:m.strMealThumb,steps:(m.strInstructions||'').split(/\r?\n|\. /).map(s=>s.trim()).filter(s=>s.length>20).slice(0,7),ings:ings.slice(0,8).map(n=>({n,g:100,comp:false,c:4}))})});
+     S.extra=[...(S.extra||[]),...add];save('extra',S.extra);msg=add.length+' neue Gerichte importiert (Kalorien/Protein = grobe Schätzung).'}catch(e){msg='Import fehlgeschlagen (offline?)'}render()},
+ who(k){C.who[k]=C.who[k]?0:1;C.sel=null;render()},meal(m){C.meal=m;C.sel=null;render()},mode(m){C.modes[m]=C.modes[m]?0:1;render()},only(){C.only=C.only?0:1;render()},
+ sel(id){C.sel=id;C.ai='';render();scrollTo(0,0)},back(){C.sel=null;render()},swap(id,k){C.swap[id]=k;render()},veg(v){C.veg=v;render()},
+ async ai(){const d=ALL().find(x=>x.id==C.sel);const ids=who();C.ai='KI denkt …';render();
+   const a=await claude(`Haushalt kocht "${d.n}" für ${ids.map(i=>P[i].n+' ('+P[i].kcal+' kcal, mag nicht: '+S.people[i].ds.join(',')+')').join('; ')}. Schlage in max. 5 kurzen Stichpunkten eine passende Variante/Anpassung vor (Komponenten tauschen, Kalorien-Booster, Gemüse unsichtbar pürieren für Marcel). Deutsch.`);
+   C.ai=a||'Für KI-Varianten bitte unter „Start“ einen Anthropic-API-Key hinterlegen.';render()},
+ miss(){const d=ALL().find(x=>x.id==C.sel);const ids=who();const sf=ids.reduce((a,i)=>a+fac(i,d),0);
+   resolve(d,ids).forEach(i=>{const m=Math.round(i.g*sf-have(i.n));if(m>0&&!S.shop.some(s=>s.n==i.n))S.shop.push({n:i.n,c:i.c,g:Math.ceil(m/50)*50})});save('shop',S.shop);msg='Fehlendes auf die Einkaufsliste gesetzt.';render()},
+ cook(){const d=ALL().find(x=>x.id==C.sel);const ids=who();const sf=ids.reduce((a,i)=>a+fac(i,d),0);
+   if(!d.ext)resolve(d,ids).forEach(i=>{let n=i.g*sf;S.pantry.forEach(p=>{if(n>0&&p.n.toLowerCase()==i.n.toLowerCase()){const t=Math.min(n,+p.g||0);p.g=Math.round((p.g-t)*10)/10;n-=t}})});
+   S.pantry=S.pantry.filter(p=>p.g>0||p.exp);save('pantry',S.pantry);
+   ids.forEach(i=>{const l=S.log[i]=S.log[i]||{};const t=l[today()]=l[today()]||{k:0,p:0};t.k+=Math.round(d.kcal*fac(i,d));t.p+=Math.round(d.prot*fac(i,d));save('log.'+i,l)});
+   msg='Gekocht! Vorrat abgezogen, Kalorien & Protein getrackt.';C.sel=null;render()},
+ addShop(){const n=$('#sn').value.trim();if(!n)return;S.shop.push({n,c:+$('#sc').value,g:+$('#sg').value||0});save('shop',S.shop);render()},
+ delShop(i){S.shop.splice(i,1);save('shop',S.shop);render()},
+ copy(){const t=CATS.map((c,ci)=>{const l=S.shop.filter(s=>s.c==ci);return l.length?c+':\n'+l.map(s=>'- '+s.n+(s.g?' '+s.g+' g':'')).join('\n'):''}).filter(Boolean).join('\n\n');
+   navigator.clipboard?.writeText(t);msg='Einkaufsliste kopiert 📋';render()},
+ bought(){if(!S.shop.length)return;const meat=S.shop.filter(s=>s.c==2);
+   S.shop.forEach(s=>{const p=S.pantry.find(x=>x.n.toLowerCase()==s.n.toLowerCase());if(p)p.g=(+p.g||0)+s.g;else S.pantry.push({n:s.n,g:s.g,c:s.c,exp:''})});
+   freeze=meat.length?meat:null;S.shop=[];save('pantry',S.pantry);save('shop',[]);render()},
+ addPan(){const n=$('#pn').value.trim();if(!n)return;S.pantry.push({n,c:+$('#pc').value,g:+$('#pg').value||0,exp:$('#pe').value});save('pantry',S.pantry);render()},
+ delPan(i){S.pantry.splice(i,1);save('pantry',S.pantry);render()},
+ closeFreeze(){freeze=null;render()}
+};
+Object.assign(window,{A});
+
+/* ===== Views ===== */
+function vStart(){
+  const k=localStorage.getItem('pys_key');
+  return `<h1>Wer bist du? 🍳</h1>`+Object.keys(P).map(id=>{const p=S.people[id],l=dayLog(id);
+   return `<div class="card"><div class="row sp"><div><h3>${P[id].n} ${p.done?'<span class="ok">✓ fertig</span>':'<span class="mu">· wählt noch (${p.dl.length+p.dd.length} Swipes)</span>'.replace('${p.dl.length+p.dd.length}',p.dl.length+p.dd.length)}</h3>
+   <div class="mu">${P[id].kcal} kcal · ${P[id].note} · heute ${l.k} kcal / ${l.p} g Protein</div></div>
+   <button class="${me==id?'pri':''}" onclick="A.pick('${id}')">${me==id?'Das bin ich':'Auswählen'}</button></div></div>`}).join('')
+  +(me?`<div class="card"><div class="row sp"><span>Eingeloggt als <b>${P[me].n}</b></span><div class="row"><button onclick="A.done()">${S.people[me].done?'Doch nicht fertig':'Ich bin fertig ✓'}</button><button class="bad" onclick="A.reset()">Meinen Plan zurücksetzen</button></div></div></div>`:'')
+  +`<div class="card"><h3>KI-Funktionen</h3><p class="mu">Freitext-Einordnung und Rezept-Varianten nutzen Claude, wenn du einen API-Key hinterlegst (nur lokal im Browser). Ohne Key läuft ein einfacher Schlüsselwort-Parser.</p><button onclick="A.key()">${k?'API-Key ändern/entfernen':'API-Key hinterlegen'}</button></div>`;
+}
+function vPref(){
+  if(!me)return needMe();const p=S.people[me];
+  return `<h1>Mag ich / Mag ich nicht</h1><p class="mu">Tippen wechselt: <span class="ok">mag ich</span> → <span class="warn">mag ich nicht</span> → neutral. Das sind Vorlieben, keine starren Regeln – beim Kochen kannst du Komponenten tauschen (z. B. Püree → Bratkartoffeln).</p>
+  <div class="row">${OPTS.map(([k,l])=>`<button class="chip ${p.ls?.includes(k)?'l':p.ds.includes(k)?'d':''}" onclick="A.pref('${k}')">${p.ls?.includes(k)?'👍 ':p.ds.includes(k)?'👎 ':''}${l}</button>`).join('')}</div>
+  <h2>Freitext</h2><textarea id="free" rows="3" placeholder="z. B. Ich hasse Pilze, mag aber scharfes Essen und Bratkartoffeln">${esc(p.txt)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="pri" onclick="A.parse()">Einordnen</button><span class="mu">${msg}</span></div>`;
+}
+const needMe=()=>`<div class="card">Bitte zuerst auf „Start“ eine Person wählen.</div>`;
+function deck(){
+  const p=S.people[me],oth=Object.keys(P).filter(k=>k!=me);
+  return ALL().filter(d=>!p.dl.includes(d.id)&&!p.dd.includes(d.id)&&!blocked(d,[me]))
+   .map(d=>({d,by:oth.filter(o=>S.people[o].dl.includes(d.id))})).sort((a,b)=>b.by.length-a.by.length);
+}
+function card(x,cls){const d=x.d;const bg=d.img?`background-image:url('${esc(d.img)}')`:'';const e={b:'🥣',l:'🍝',d:'🍲',s:'🍌'}[d.meal];
+  return `<div class="sw ${cls}" ${cls?'':'id="top"'}><div class="im" style="${bg}">${d.img?'':e}</div>
+  <div class="stamp" id="sl" style="right:16px;color:var(--terra);transform:rotate(12deg)">NEIN</div><div class="stamp" id="sr" style="left:16px;color:var(--sage);transform:rotate(-12deg)">MAG ICH</div>
+  <div class="bd"><h3>${esc(d.n)}</h3><div class="mu">${MEAL[d.meal][0]} · ca. ${d.kcal} kcal · ${d.prot} g Protein</div>
+  ${x.by.length?`<div class="ok" style="margin-top:6px">❤ ${x.by.map(o=>P[o].n).join(', ')} mag${x.by.length>1?'en':''} das</div>`:''}</div></div>`}
+function vSwipe(){
+  if(!me)return needMe();const dk=deck();
+  return `<h1>Gerichte swipen</h1><div class="deck">${dk.length?(dk[1]?card(dk[1],'back'):'')+card(dk[0],''):'<div class="card">Alles durchgeswipt 🎉 – lade weitere Gerichte.</div>'}</div>
+  <div class="row" style="justify-content:center"><button class="bad" ${dk[0]?`onclick="A.vote('${dk[0].d.id}',0)"`:'disabled'}>✕ Nein</button><button onclick="A.undo()">↶ Undo</button><button class="pri" ${dk[0]?`onclick="A.vote('${dk[0].d.id}',1)"`:'disabled'}>♥ Mag ich</button></div>
+  <p class="mu" style="text-align:center">${dk.length} Karten offen · Swipe ← / → · Gerichte der anderen zuerst</p>
+  <div class="row" style="justify-content:center"><button onclick="A.import()">＋ Mehr Gerichte (TheMealDB)</button></div><p class="mu" style="text-align:center">${msg}</p>`;
+}
+function vCook(){
+  const ids=who(),f=C.meal;
+  if(C.sel)return vCooking(ids);
+  let list=ALL().filter(d=>d.meal==C.meal&&ids.length&&!blocked(d,ids));
+  const m=C.modes;list=list.filter(d=>(!m.p||d.m.includes('p'))&&(!m.q||d.m.includes('q'))&&(!m.n||!d.m.includes('o')));
+  list=list.filter(d=>ids.every(i=>rawFac(i,d)>=.4&&rawFac(i,d)<=2.8));
+  const total=list.length;if(C.only)list=list.filter(d=>feasible(d,ids));
+  list.sort((a,b)=>likeCount(b,ids)-likeCount(a,ids));
+  return `<h1>Kochen</h1><h2>1 · Für wen wird gekocht?</h2><div class="row">${Object.keys(P).map(k=>`<label class="chip card" style="margin:0"><input type="checkbox" ${C.who[k]?'checked':''} onchange="A.who('${k}')"> ${P[k].n}</label>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${ids.map(i=>{const l=dayLog(i);return `<span class="mu">${P[i].n}: ${l.k}/${P[i].kcal} kcal, ${l.p}/${P[i].prot} g P</span>`}).join(' · ')}</div>
+  <h2>2 · Passende Gerichte</h2><div class="row">${Object.entries(MEAL).map(([k,v])=>`<button class="chip ${C.meal==k?'on':''}" onclick="A.meal('${k}')">${v[0]}</button>`).join('')}</div>
+  <label class="mu" style="display:block;margin:8px 0"><input type="checkbox" ${C.only?'checked':''} onchange="A.only()"> nur was mein Vorrat hergibt (${total-list.length} ausgeblendet)</label><p class="mu">${msg}</p>
+  ${!ids.length?'<div class="card">Bitte mindestens eine Person wählen.</div>':list.length?list.map(d=>`<div class="card" onclick="A.sel('${d.id}')" style="cursor:pointer"><div class="row sp"><h3>${esc(d.n)}</h3><span class="mu">${d.kcal} kcal · ${d.prot} g P</span></div>
+   <div class="mu">${ids.map(i=>`${P[i].n} ${Math.round(rawFac(i,d)*100)}%`).join(' · ')}</div><div class="ok">${likeCount(d,ids)?'♥ '+likeCount(d,ids)+' von '+ids.length+' mögen das':''}</div></div>`).join(''):'<div class="card">Nichts passt. Swipe mehr Gerichte, passe den Vorrat an oder deaktiviere den Vorratsfilter.</div>'}`;
+}
+function vCooking(ids){
+  const d=ALL().find(x=>x.id==C.sel),rs=resolve(d,ids),comp=rs.find(i=>i.comp),sf=ids.reduce((a,i)=>a+fac(i,d),0);
+  const D=dis(ids),hasVeg=rs.some(i=>VEG.includes(i.n));
+  const miss=rs.filter(i=>!d.ext&&have(i.n)<i.g*sf*.9);
+  return `<button class="sm" onclick="A.back()">← zurück</button><h1 style="margin-top:10px">${esc(d.n)}</h1>${d.img?`<img src="${esc(d.img)}" style="width:100%;border-radius:14px" alt="">`:''}
+  <div class="row"><span class="tag">${d.m.includes('p')?'Eine Pfanne':'mehrere Töpfe'}</span><span class="tag">${d.m.includes('o')?'Ofen nötig':'Kein Ofen'}</span><span class="tag">${d.m.includes('q')?'Unter 20 Min.':'20+ Min.'}</span></div>
+  ${comp?`<h2>Komponente tauschen</h2><div class="row">${ALT.map(k=>`<button class="chip ${comp.k==k?'on':D.has(k)?'d':''}" onclick="A.swap('${d.id}','${k}')">${COMP_LBL[k]}${D.has(k)?' 👎':''}</button>`).join('')}</div><p class="mu">Aktuell: ${comp.lbl}. Vorschlag berücksichtigt, was die Gruppe nicht mag.</p>`:''}
+  <h2>Zutaten (gesamt)</h2><div class="card">${rs.map(i=>{const g=Math.round(i.g*sf);const veg=VEG.includes(i.n)&&ids.includes('marcel');return `<div class="row sp"><span>${esc(i.lbl)}${veg?' <span class="mu">(Marcel: s. unten)</span>':''}</span><span class="${!d.ext&&have(i.n)<g*.9?'warn':''}">${d.ext?'':g+' g'}</span></div>`}).join('')}
+  ${miss.length?`<button class="sm" onclick="A.miss()" style="margin-top:8px">Fehlendes → Einkaufsliste</button>`:''}</div>
+  <h2>Portionen pro Person</h2>${ids.map(i=>{const f=fac(i,d),raw=rawFac(i,d),gap=Math.max(0,Math.round(P[i].kcal*MEAL[C.meal][1]-d.kcal*f));
+   let boost='';if(gap>60){let g=gap;boost=BOOST.map(([n,gr,k])=>{const c=Math.floor(g/k);if(c<1&&gap>k*.6){g-=k;return `${n} ${gr} g`}if(c<1)return '';g-=c*k;return `${n} ${gr*c} g`}).filter(Boolean).slice(0,3).join(', ')}
+   return `<div class="card"><div class="row sp"><b>${P[i].n}</b><span>${Math.round(f*100)}% · ${Math.round(d.kcal*f)} kcal · ${Math.round(d.prot*f)} g P</span></div>
+   <div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,f/1.7*100)}%"></i></div>
+   ${i=='marcel'&&boost?`<div class="mu">Kalorien-Booster (+${gap} kcal): ${boost}</div>`:''}${i=='natan'?`<div class="mu">Tipp: Extra Protein (Quark/Ei) statt Extra-Kohlenhydrate.</div>`:''}</div>`}).join('')}
+  ${hasVeg&&ids.includes('marcel')?`<h2>Gemüse für Marcel</h2><div class="row"><button class="chip ${C.veg=='weg'?'on':''}" onclick="A.veg('weg')">Weglassen</button><button class="chip ${C.veg=='pue'?'on':''}" onclick="A.veg('pue')">Unsichtbar pürieren</button></div><p class="mu">${C.veg=='weg'?'Marcels Portion ohne Gemüse kochen, dafür mehr Beilage.':'Gemüse fein pürieren und in Sauce/Reis/Pfanne unterrühren.'}</p>`:''}
+  <h2>Zubereitung</h2><div class="card"><ol>${d.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+  <div class="row"><button onclick="A.ai()">✨ KI-Variante vorschlagen</button><button class="pri" onclick="A.cook()">Gekocht ✓ (Vorrat abziehen & tracken)</button></div>${C.ai?`<div class="card" style="white-space:pre-wrap;margin-top:10px">${esc(C.ai)}</div>`:''}`;
+}
+function freezeGuide(){
+  if(!freeze)return '';
+  const liked=ALL().filter(d=>Object.keys(P).some(k=>S.people[k].dl.includes(d.id)));
+  return `<div class="card" style="border-color:var(--sand)"><h3>🧊 Fleisch-Einfrier-Guide</h3>`+freeze.map(s=>{
+    const gs=liked.map(d=>{const i=d.ings.find(x=>x.n.toLowerCase()==s.n.toLowerCase());return i&&!d.ext?{d,g:Math.round(i.g*Object.keys(P).reduce((a,k)=>a+Math.min(1.7,P[k].kcal*.3/d.kcal),0)/50)*50}:null}).filter(Boolean);
+    const por=gs.length?Math.round(gs.reduce((a,x)=>a+x.g,0)/gs.length/50)*50||250:250;const n=Math.floor(s.g/por),rest=s.g-n*por;
+    return `<p><b>${esc(s.n)} ${s.g} g</b>: ${n} Beutel à ${por} g${rest>=50?` + 1 × ${rest} g`:''}${gs.length?` <span class="mu">(Portion = Bedarf für ${gs.slice(0,2).map(x=>esc(x.d.n)).join(', ')} für alle 3)</span>`:''}</p>`}).join('')
+  +`<ul class="mu"><li>Flach im Gefrierbeutel einfrieren, Luft rausdrücken – taut schneller und gleichmäßiger.</li><li>Beschriften: Fleischsorte, Gramm, Datum.</li><li>Über Nacht im Kühlschrank auftauen, nur die Menge nehmen, die das Gericht braucht.</li></ul><button onclick="A.closeFreeze()">Verstanden</button></div>`;
+}
+function vPantry(){
+  const opt=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+  const exp=S.pantry.filter(p=>p.exp&&daysLeft(p.exp)<=3);
+  return `<h1>Einkauf & Vorrat</h1>${freezeGuide()}${exp.length?`<div class="card warn">⚠️ Bald ablaufend: ${exp.map(p=>esc(p.n)+' ('+(daysLeft(p.exp)<0?'abgelaufen':daysLeft(p.exp)+' T.')+')').join(', ')}</div>`:''}<p class="mu">${msg}</p>
+  <h2>Einkaufsliste</h2><div class="row"><input id="sn" placeholder="Artikel" style="flex:2"><input id="sg" type="number" placeholder="g" style="flex:1"><select id="sc" style="flex:2">${opt}</select><button onclick="A.addShop()">＋</button></div>
+  ${CATS.map((c,ci)=>{const l=S.shop.map((s,i)=>({s,i})).filter(x=>x.s.c==ci);return l.length?`<div class="card"><h3>${c}</h3>${l.map(x=>`<div class="row sp"><span>${esc(x.s.n)} ${x.s.g?x.s.g+' g':''}</span><button class="sm" onclick="A.delShop(${x.i})">✕</button></div>`).join('')}</div>`:''}).join('')}
+  <div class="row"><button onclick="A.copy()">📋 Kopieren</button><button class="pri" onclick="A.bought()">Eingekauft → Vorrat</button></div>
+  <h2>Vorrat</h2><div class="row"><input id="pn" placeholder="Artikel" style="flex:2"><input id="pg" type="number" placeholder="g" style="flex:1"><select id="pc" style="flex:2">${opt}</select><input id="pe" type="date" style="flex:2" title="Haltbar bis"><button onclick="A.addPan()">＋</button></div>
+  ${CATS.map((c,ci)=>{const l=S.pantry.map((p,i)=>({p,i})).filter(x=>x.p.c==ci);return l.length?`<div class="card"><h3>${c}</h3>${l.map(x=>{const dl=daysLeft(x.p.exp);return `<div class="row sp"><span>${esc(x.p.n)} <span class="mu">${Math.round(x.p.g)} g</span> ${x.p.exp?`<span class="${dl<=3?'warn':'mu'}">· bis ${x.p.exp}</span>`:''}</span><button class="sm" onclick="A.delPan(${x.i})">✕</button></div>`}).join('')}</div>`:''}).join('')}`;
+}
+
+/* ===== Render + Swipe-Gesten ===== */
+function render(){
+  const v={start:vStart,pref:vPref,swipe:vSwipe,cook:vCook,pantry:vPantry}[T]();
+  $('#app').innerHTML=(me&&T!='start'?`<div class="mu" style="text-align:right">👤 ${P[me].n}</div>`:'')+v;
+  $('#nav').innerHTML=[['start','🏠','Start'],['pref','👍','Mag ich'],['swipe','🃏','Swipen'],['cook','🍳','Kochen'],['pantry','🛒','Vorrat']].map(([k,i,l])=>`<button class="${T==k?'on':''}" onclick="A.tab('${k}')"><b>${i}</b>${l}</button>`).join('');
+  bindSwipe();
+}
+function bindSwipe(){
+  const el=$('#top');if(!el)return;let x0=0,dx=0;const sl=$('#sl'),sr=$('#sr');
+  el.onpointerdown=e=>{drag=true;x0=e.clientX;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+  el.onpointermove=e=>{if(!drag)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;sr.style.opacity=Math.max(0,dx/100);sl.style.opacity=Math.max(0,-dx/100)};
+  el.onpointerup=()=>{if(!drag)return;drag=false;const id=deck()[0].d.id;
+    if(Math.abs(dx)>90){el.style.transition='transform .2s';el.style.transform=`translateX(${dx>0?500:-500}px) rotate(${dx/8}deg)`;setTimeout(()=>A.vote(id,dx>0?1:0),180)}
+    else{el.style.transition='transform .2s';el.style.transform='';sr.style.opacity=sl.style.opacity=0}dx=0};
+}
+render();
+</script>
 </body>
 </html>
